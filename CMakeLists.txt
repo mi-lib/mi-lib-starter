@@ -3532,7 +3532,10 @@ set_target_properties( merge_test PROPERTIES
   LINKER_LANGUAGE CXX
   RUNTIME_OUTPUT_DIRECTORY ${ZEO_EXAMPLE_BREP_OUTPUT_DIR}
 )
-make_directory(${ZEO_EXAMPLE_OUTPUT_DIR}/model)
+add_custom_command(TARGET merge_test
+  POST_BUILD COMMAND ${CMAKE_COMMAND} -E make_directory
+  ${ROKI_EXAMPLE_OUTPUT_DIR}/model
+)
 add_custom_command(TARGET merge_test
   POST_BUILD COMMAND ${CMAKE_COMMAND} -E copy
   ${PROJECT_SOURCE_DIR}/zeo/example/model/octahedron.ztk
