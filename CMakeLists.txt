@@ -195,6 +195,16 @@ set_target_properties( array_test PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY ${ZEDA_TEST_OUTPUT_DIR}
 )
 
+add_executable( array_cpp_test
+  zeda/test/array_cpp_test.cpp
+)
+target_include_directories( array_cpp_test PUBLIC ${ZEDA_INCLUDE_DIR})
+target_link_libraries( array_cpp_test PUBLIC ${ZEDA_TEST_LINK_LIB} )
+set_target_properties( array_cpp_test PROPERTIES
+  LINKER_LANGUAGE CXX
+  RUNTIME_OUTPUT_DIRECTORY ${ZEDA_TEST_OUTPUT_DIR}
+)
+
 add_executable( binfile_test
   zeda/test/binfile_test.c
 )
@@ -235,12 +245,32 @@ set_target_properties( heap_test PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY ${ZEDA_TEST_OUTPUT_DIR}
 )
 
+add_executable( heap_cpp_test
+  zeda/test/heap_cpp_test.cpp
+)
+target_include_directories( heap_cpp_test PUBLIC ${ZEDA_INCLUDE_DIR})
+target_link_libraries( heap_cpp_test PUBLIC ${ZEDA_TEST_LINK_LIB} )
+set_target_properties( heap_cpp_test PROPERTIES
+  LINKER_LANGUAGE CXX
+  RUNTIME_OUTPUT_DIRECTORY ${ZEDA_TEST_OUTPUT_DIR}
+)
+
 add_executable( index_test
  zeda/test/index_test.c
 )
 target_include_directories( index_test PUBLIC ${ZEDA_INCLUDE_DIR})
 target_link_libraries( index_test PUBLIC ${ZEDA_TEST_LINK_LIB} )
 set_target_properties( index_test PROPERTIES
+  LINKER_LANGUAGE CXX
+  RUNTIME_OUTPUT_DIRECTORY ${ZEDA_TEST_OUTPUT_DIR}
+)
+
+add_executable( index_cpp_test
+  zeda/test/index_cpp_test.cpp
+)
+target_include_directories( index_cpp_test PUBLIC ${ZEDA_INCLUDE_DIR})
+target_link_libraries( index_cpp_test PUBLIC ${ZEDA_TEST_LINK_LIB} )
+set_target_properties( index_cpp_test PROPERTIES
   LINKER_LANGUAGE CXX
   RUNTIME_OUTPUT_DIRECTORY ${ZEDA_TEST_OUTPUT_DIR}
 )
@@ -343,6 +373,26 @@ set_target_properties( strlist_test PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY ${ZEDA_TEST_OUTPUT_DIR}
 )
 
+add_executable( xml_test
+  zeda/test/xml_test.c
+)
+target_include_directories( xml_test PUBLIC ${ZEDA_INCLUDE_DIR})
+target_link_libraries( xml_test PUBLIC ${ZEDA_TEST_LINK_LIB} )
+set_target_properties( xml_test PROPERTIES
+  LINKER_LANGUAGE CXX
+  RUNTIME_OUTPUT_DIRECTORY ${ZEDA_TEST_OUTPUT_DIR}
+)
+
+add_executable( ztk_test
+  zeda/test/ztk_test.c
+)
+target_include_directories( ztk_test PUBLIC ${ZEDA_INCLUDE_DIR})
+target_link_libraries( ztk_test PUBLIC ${ZEDA_TEST_LINK_LIB} )
+set_target_properties( ztk_test PROPERTIES
+  LINKER_LANGUAGE CXX
+  RUNTIME_OUTPUT_DIRECTORY ${ZEDA_TEST_OUTPUT_DIR}
+)
+
 
 # zeda example ----------------------------------------------------------------------
 
@@ -366,12 +416,12 @@ set(ZEDA_EXAMPLE_ARRAY_OUTPUT_DIR
   "${ZEDA_EXAMPLE_OUTPUT_DIR}/array"
 )
 
-add_executable( array_cpp_test
+add_executable( array_cpp_test_example
   zeda/example/array/array_cpp_test.cpp
 )
-target_include_directories( array_cpp_test PUBLIC ${ZEDA_INCLUDE_DIR})
-target_link_libraries( array_cpp_test PUBLIC ${ZEDA_EXAMPLE_LINK_LIB} )
-set_target_properties( array_cpp_test PROPERTIES
+target_include_directories( array_cpp_test_example PUBLIC ${ZEDA_INCLUDE_DIR})
+target_link_libraries( array_cpp_test_example PUBLIC ${ZEDA_EXAMPLE_LINK_LIB} )
+set_target_properties( array_cpp_test_example PROPERTIES
   LINKER_LANGUAGE CXX
   RUNTIME_OUTPUT_DIRECTORY ${ZEDA_EXAMPLE_ARRAY_OUTPUT_DIR}
 )
