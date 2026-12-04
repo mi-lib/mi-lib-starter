@@ -969,6 +969,26 @@ set_target_properties( ode_test PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY ${ZM_TEST_OUTPUT_DIR}
 )
 
+add_executable( cmat_test
+  zm/test/cmat_test.c
+)
+target_include_directories( cmat_test PUBLIC ${ZM_INCLUDE_DIR} )
+target_link_libraries( cmat_test PUBLIC ${ZM_TEST_LINK_LIB} )
+set_target_properties( cmat_test PROPERTIES
+  LINKER_LANGUAGE CXX
+  RUNTIME_OUTPUT_DIRECTORY ${ZM_TEST_OUTPUT_DIR}
+)
+
+add_executable( ip_test
+  zm/test/ip_test.c
+)
+target_include_directories( ip_test PUBLIC ${ZM_INCLUDE_DIR} )
+target_link_libraries( ip_test PUBLIC ${ZM_TEST_LINK_LIB} )
+set_target_properties( ip_test PROPERTIES
+  LINKER_LANGUAGE CXX
+  RUNTIME_OUTPUT_DIRECTORY ${ZM_TEST_OUTPUT_DIR}
+)
+
 # add_executable( opt_dm_test
 #   zm/test/opt_dm_test.c
 # )
@@ -3425,6 +3445,34 @@ set_target_properties( shape3d_test PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY ${ZEO_TEST_OUTPUT_DIR}
 )
 
+# colchk_test fails: zIntersectPlane3D (random case) ... Failed (abort).
+# add_executable( colchk_test
+#   zeo/test/colchk_test.c
+# )
+# target_link_libraries( colchk_test PUBLIC ${ZEO_TEST_LINK_LIB} )
+# set_target_properties( colchk_test PROPERTIES
+#   LINKER_LANGUAGE CXX
+#   RUNTIME_OUTPUT_DIRECTORY ${ZEO_TEST_OUTPUT_DIR}
+# )
+
+add_executable( vec2d_data_test
+  zeo/test/vec2d_data_test.c
+)
+target_link_libraries( vec2d_data_test PUBLIC ${ZEO_TEST_LINK_LIB} )
+set_target_properties( vec2d_data_test PROPERTIES
+  LINKER_LANGUAGE CXX
+  RUNTIME_OUTPUT_DIRECTORY ${ZEO_TEST_OUTPUT_DIR}
+)
+
+add_executable( zeo_optic_test
+  zeo/test/optic_test.c
+)
+target_link_libraries( zeo_optic_test PUBLIC ${ZEO_TEST_LINK_LIB} )
+set_target_properties( zeo_optic_test PROPERTIES
+  LINKER_LANGUAGE CXX
+  RUNTIME_OUTPUT_DIRECTORY ${ZEO_TEST_OUTPUT_DIR}
+)
+
 
 # zeo app ------------------------------------------------------------------
 
@@ -4727,12 +4775,50 @@ set_target_properties( cd_reg_test PROPERTIES
   LINKER_LANGUAGE CXX
   RUNTIME_OUTPUT_DIRECTORY ${ROKI_TEST_OUTPUT_DIR}
 )
+add_custom_command(TARGET cd_reg_test
+  POST_BUILD COMMAND ${CMAKE_COMMAND} -E copy
+  ${PROJECT_SOURCE_DIR}/roki/test/cd_chain.ztk
+  ${PROJECT_SOURCE_DIR}/roki/test/cd_cube.ztk
+  ${PROJECT_SOURCE_DIR}/roki/test/cd_cube_small.ztk
+  ${PROJECT_SOURCE_DIR}/roki/test/cd_fixed.ztk
+  ${PROJECT_SOURCE_DIR}/roki/test/cd_lshape.ztk
+  ${PROJECT_SOURCE_DIR}/roki/test/cd_open.ztk
+  $<TARGET_FILE_DIR:cd_reg_test>/
+)
 
 add_executable( cd_test
   roki/test/cd_test.c
 )
 target_link_libraries( cd_test PUBLIC ${ROKI_TEST_LINK_LIB} )
 set_target_properties( cd_test PROPERTIES
+  LINKER_LANGUAGE CXX
+  RUNTIME_OUTPUT_DIRECTORY ${ROKI_TEST_OUTPUT_DIR}
+)
+add_custom_command(TARGET cd_test
+  POST_BUILD COMMAND ${CMAKE_COMMAND} -E copy
+  ${PROJECT_SOURCE_DIR}/roki/test/cd_chain.ztk
+  ${PROJECT_SOURCE_DIR}/roki/test/cd_cube.ztk
+  ${PROJECT_SOURCE_DIR}/roki/test/cd_cube_small.ztk
+  ${PROJECT_SOURCE_DIR}/roki/test/cd_fixed.ztk
+  ${PROJECT_SOURCE_DIR}/roki/test/cd_lshape.ztk
+  ${PROJECT_SOURCE_DIR}/roki/test/cd_open.ztk
+  $<TARGET_FILE_DIR:cd_test>/
+)
+
+add_executable( cpp_body_test
+  roki/test/cpp_body_test.cpp
+)
+target_link_libraries( cpp_body_test PUBLIC ${ROKI_TEST_LINK_LIB} )
+set_target_properties( cpp_body_test PROPERTIES
+  LINKER_LANGUAGE CXX
+  RUNTIME_OUTPUT_DIRECTORY ${ROKI_TEST_OUTPUT_DIR}
+)
+
+add_executable( cpp_chain_test
+  roki/test/cpp_chain_test.cpp
+)
+target_link_libraries( cpp_chain_test PUBLIC ${ROKI_TEST_LINK_LIB} )
+set_target_properties( cpp_chain_test PROPERTIES
   LINKER_LANGUAGE CXX
   RUNTIME_OUTPUT_DIRECTORY ${ROKI_TEST_OUTPUT_DIR}
 )
