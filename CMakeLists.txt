@@ -3435,6 +3435,13 @@ set_target_properties( ph3d_test PROPERTIES
   LINKER_LANGUAGE CXX
   RUNTIME_OUTPUT_DIRECTORY ${ZEO_TEST_OUTPUT_DIR}
 )
+add_custom_command(TARGET ph3d_test
+  POST_BUILD COMMAND ${CMAKE_COMMAND} -E copy
+  ${PROJECT_SOURCE_DIR}/zeo/test/ph3d_test.ply
+  ${PROJECT_SOURCE_DIR}/zeo/test/ph3d_test_truncated.ply
+  ${ZEO_TEST_OUTPUT_DIR}/
+)
+
 
 add_executable( shape3d_test
   zeo/test/shape3d_test.c
