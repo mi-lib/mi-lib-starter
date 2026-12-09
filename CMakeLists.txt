@@ -3452,6 +3452,15 @@ set_target_properties( shape3d_test PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY ${ZEO_TEST_OUTPUT_DIR}
 )
 
+add_executable( intersect_status_test
+  zeo/test/intersect_status_test.c
+)
+target_link_libraries( intersect_status_test PUBLIC ${ZEO_TEST_LINK_LIB} )
+set_target_properties( intersect_status_test PROPERTIES
+  LINKER_LANGUAGE CXX
+  RUNTIME_OUTPUT_DIRECTORY ${ZEO_TEST_OUTPUT_DIR}
+)
+
 # colchk_test fails: zIntersectPlane3D (random case) ... Failed (abort).
 # add_executable( colchk_test
 #   zeo/test/colchk_test.c
@@ -5173,20 +5182,11 @@ set_target_properties( puma_vel_track_test PROPERTIES
 )
 
 
-add_executable( manip_test
-  roki/example/jacobi/manip_test.c
+add_executable( manipulability_test
+  roki/example/chain/manipulability_test.c
 )
-target_link_libraries( manip_test PUBLIC ${ROKI_EXAMPLE_LINK_LIB} )
-set_target_properties( manip_test PROPERTIES
-  LINKER_LANGUAGE CXX
-  RUNTIME_OUTPUT_DIRECTORY ${ROKI_EXAMPLE_OUTPUT_DIR}
-)
-
-add_executable( sv_test
-  roki/example/jacobi/sv_test.c
-)
-target_link_libraries( sv_test PUBLIC ${ROKI_EXAMPLE_LINK_LIB} )
-set_target_properties( sv_test PROPERTIES
+target_link_libraries( manipulability_test PUBLIC ${ROKI_EXAMPLE_LINK_LIB} )
+set_target_properties( manipulability_test PROPERTIES
   LINKER_LANGUAGE CXX
   RUNTIME_OUTPUT_DIRECTORY ${ROKI_EXAMPLE_OUTPUT_DIR}
 )
