@@ -3452,14 +3452,15 @@ set_target_properties( shape3d_test PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY ${ZEO_TEST_OUTPUT_DIR}
 )
 
-add_executable( intersect_status_test
-  zeo/test/intersect_status_test.c
-)
-target_link_libraries( intersect_status_test PUBLIC ${ZEO_TEST_LINK_LIB} )
-set_target_properties( intersect_status_test PROPERTIES
-  LINKER_LANGUAGE CXX
-  RUNTIME_OUTPUT_DIRECTORY ${ZEO_TEST_OUTPUT_DIR}
-)
+# intersect_status_test is not in the main branch of Zeo yet (feature/intersect_status_and_pg2d).
+# add_executable( intersect_status_test
+#   zeo/test/intersect_status_test.c
+# )
+# target_link_libraries( intersect_status_test PUBLIC ${ZEO_TEST_LINK_LIB} )
+# set_target_properties( intersect_status_test PROPERTIES
+#   LINKER_LANGUAGE CXX
+#   RUNTIME_OUTPUT_DIRECTORY ${ZEO_TEST_OUTPUT_DIR}
+# )
 
 # colchk_test fails: zIntersectPlane3D (random case) ... Failed (abort).
 # add_executable( colchk_test
