@@ -59,29 +59,44 @@ endif()
 # libglew ----------------------------------------------------------------------
 
 if (MSVC)
-  set(GLEW_INCLUDE_DIRECTORY
+  set(GLEW_INCLUDE_DIRECTORY 
     ${PROJECT_SOURCE_DIR}/glew/include
   )
-  set(GLEW_LIBRARIES
-    ${PROJECT_SOURCE_DIR}/glew/lib/Release/x64/glew32.lib
+  set(GLEW_ORIGINAL_LIB_PATH
+      ${PROJECT_SOURCE_DIR}/glew/lib/Release/x64/glew32.lib
   )
-  set(GLEW_DLL_LIBRARIES
+  if(EXISTS ${GLEW_ORIGINAL_LIB_PATH})
+    execute_process(COMMAND ${CMAKE_COMMAND} -E copy
+      ${GLEW_ORIGINAL_LIB_PATH} ${LIBRARY_OUTPUT_PATH}/
+    )
+    set(GLEW_LIBRARIES
+      ${LIBRARY_OUTPUT_PATH}/glew32.lib
+    )
+  else()
+    message(FATAL_ERROR "Not Found ${GLEW_ORIGINAL_LIB_PATH} !!")
+  endif()
+  set(GLEW_ORIGINAL_DLL_LIBRARIES
     ${PROJECT_SOURCE_DIR}/glew/bin/Release/x64/glew32.dll
   )
+  if(EXISTS ${GLEW_ORIGINAL_DLL_LIBRARIES})
+    execute_process(COMMAND ${CMAKE_COMMAND} -E copy
+      ${GLEW_ORIGINAL_DLL_LIBRARIES} ${LIBRARY_OUTPUT_PATH}/
+    )
+    set(GLEW_DLL_LIBRARIES
+      ${LIBRARY_OUTPUT_PATH}/glew32.dll
+    )
+  else()
+    message(FATAL_ERROR "Not Found ${GLEW_ORIGINAL_DLL_PATH} !!")
+  endif()
 endif()
 
 # libglfw ----------------------------------------------------------------------
 
-#find_package(glfw REQUIRED)
-#find_package(GLFW REQUIRED)
-
-# set(BUILD_SHARED_LIBS ON)
 if (MSVC)
   set(GLFW_BUILD_EXAMPLES OFF)
   set(GLFW_BUILD_TESTS OFF)
   set(GLFW_BUILD_DOCS OFF)
   set(GLFW_BUILD_WIN32 ON)
-  set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>DLL")
 
   add_subdirectory(glfw)
 
@@ -180,6 +195,16 @@ set_target_properties( array_test PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY ${ZEDA_TEST_OUTPUT_DIR}
 )
 
+add_executable( array_cpp_test
+  zeda/test/array_cpp_test.cpp
+)
+target_include_directories( array_cpp_test PUBLIC ${ZEDA_INCLUDE_DIR})
+target_link_libraries( array_cpp_test PUBLIC ${ZEDA_TEST_LINK_LIB} )
+set_target_properties( array_cpp_test PROPERTIES
+  LINKER_LANGUAGE CXX
+  RUNTIME_OUTPUT_DIRECTORY ${ZEDA_TEST_OUTPUT_DIR}
+)
+
 add_executable( binfile_test
   zeda/test/binfile_test.c
 )
@@ -220,12 +245,32 @@ set_target_properties( heap_test PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY ${ZEDA_TEST_OUTPUT_DIR}
 )
 
+add_executable( heap_cpp_test
+  zeda/test/heap_cpp_test.cpp
+)
+target_include_directories( heap_cpp_test PUBLIC ${ZEDA_INCLUDE_DIR})
+target_link_libraries( heap_cpp_test PUBLIC ${ZEDA_TEST_LINK_LIB} )
+set_target_properties( heap_cpp_test PROPERTIES
+  LINKER_LANGUAGE CXX
+  RUNTIME_OUTPUT_DIRECTORY ${ZEDA_TEST_OUTPUT_DIR}
+)
+
 add_executable( index_test
  zeda/test/index_test.c
 )
 target_include_directories( index_test PUBLIC ${ZEDA_INCLUDE_DIR})
 target_link_libraries( index_test PUBLIC ${ZEDA_TEST_LINK_LIB} )
 set_target_properties( index_test PROPERTIES
+  LINKER_LANGUAGE CXX
+  RUNTIME_OUTPUT_DIRECTORY ${ZEDA_TEST_OUTPUT_DIR}
+)
+
+add_executable( index_cpp_test
+  zeda/test/index_cpp_test.cpp
+)
+target_include_directories( index_cpp_test PUBLIC ${ZEDA_INCLUDE_DIR})
+target_link_libraries( index_cpp_test PUBLIC ${ZEDA_TEST_LINK_LIB} )
+set_target_properties( index_cpp_test PROPERTIES
   LINKER_LANGUAGE CXX
   RUNTIME_OUTPUT_DIRECTORY ${ZEDA_TEST_OUTPUT_DIR}
 )
@@ -290,6 +335,16 @@ set_target_properties( ring_test PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY ${ZEDA_TEST_OUTPUT_DIR}
 )
 
+add_executable( ring_cpp_test
+  zeda/test/ring_cpp_test.cpp
+)
+target_include_directories( ring_cpp_test PUBLIC ${ZEDA_INCLUDE_DIR})
+target_link_libraries( ring_cpp_test PUBLIC ${ZEDA_TEST_LINK_LIB} )
+set_target_properties( ring_cpp_test PROPERTIES
+  LINKER_LANGUAGE CXX
+  RUNTIME_OUTPUT_DIRECTORY ${ZEDA_TEST_OUTPUT_DIR}
+)
+
 add_executable( rrtab_test
   zeda/test/rrtab_test.c
 )
@@ -328,6 +383,26 @@ set_target_properties( strlist_test PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY ${ZEDA_TEST_OUTPUT_DIR}
 )
 
+add_executable( xml_test
+  zeda/test/xml_test.c
+)
+target_include_directories( xml_test PUBLIC ${ZEDA_INCLUDE_DIR})
+target_link_libraries( xml_test PUBLIC ${ZEDA_TEST_LINK_LIB} )
+set_target_properties( xml_test PROPERTIES
+  LINKER_LANGUAGE CXX
+  RUNTIME_OUTPUT_DIRECTORY ${ZEDA_TEST_OUTPUT_DIR}
+)
+
+add_executable( ztk_test
+  zeda/test/ztk_test.c
+)
+target_include_directories( ztk_test PUBLIC ${ZEDA_INCLUDE_DIR})
+target_link_libraries( ztk_test PUBLIC ${ZEDA_TEST_LINK_LIB} )
+set_target_properties( ztk_test PROPERTIES
+  LINKER_LANGUAGE CXX
+  RUNTIME_OUTPUT_DIRECTORY ${ZEDA_TEST_OUTPUT_DIR}
+)
+
 
 # zeda example ----------------------------------------------------------------------
 
@@ -342,12 +417,33 @@ set(ZEDA_EXAMPLE_OUTPUT_DIR
 
 file(GLOB_RECURSE ZEDA_EXAMPLE_SOURCES
   zeda/example/?*.c
+  zeda/example/?*.cpp
 )
 # message(STATUS "ZEDA_EXAMPLE_SOURCES=${ZEDA_EXAMPLE_SOURCES}")
 set_source_files_properties(${ZEDA_EXAMPLE_SOURCES} PROPERTIES LANGUAGE CXX )
 
 set(ZEDA_EXAMPLE_ARRAY_OUTPUT_DIR
   "${ZEDA_EXAMPLE_OUTPUT_DIR}/array"
+)
+
+add_executable( array_cpp_test_example
+  zeda/example/array/array_cpp_test.cpp
+)
+target_include_directories( array_cpp_test_example PUBLIC ${ZEDA_INCLUDE_DIR})
+target_link_libraries( array_cpp_test_example PUBLIC ${ZEDA_EXAMPLE_LINK_LIB} )
+set_target_properties( array_cpp_test_example PROPERTIES
+  LINKER_LANGUAGE CXX
+  RUNTIME_OUTPUT_DIRECTORY ${ZEDA_EXAMPLE_ARRAY_OUTPUT_DIR}
+)
+
+add_executable( array2_cpp_test
+  zeda/example/array/array2_cpp_test.cpp
+)
+target_include_directories( array2_cpp_test PUBLIC ${ZEDA_INCLUDE_DIR})
+target_link_libraries( array2_cpp_test PUBLIC ${ZEDA_EXAMPLE_LINK_LIB} )
+set_target_properties( array2_cpp_test PROPERTIES
+  LINKER_LANGUAGE CXX
+  RUNTIME_OUTPUT_DIRECTORY ${ZEDA_EXAMPLE_ARRAY_OUTPUT_DIR}
 )
 
 add_executable( array_quicksort_test
@@ -378,6 +474,16 @@ set_target_properties( csv_test PROPERTIES
 
 set(ZEDA_EXAMPLE_LIST_OUTPUT_DIR
   "${ZEDA_EXAMPLE_OUTPUT_DIR}/list"
+)
+
+add_executable( list_cpp_test
+  zeda/example/list/list_cpp_test.cpp
+)
+target_include_directories( list_cpp_test PUBLIC ${ZEDA_INCLUDE_DIR})
+target_link_libraries( list_cpp_test PUBLIC ${ZEDA_EXAMPLE_LINK_LIB} )
+set_target_properties( list_cpp_test PROPERTIES
+  LINKER_LANGUAGE CXX
+  RUNTIME_OUTPUT_DIRECTORY ${ZEDA_EXAMPLE_LIST_OUTPUT_DIR}
 )
 
 add_executable( list_purge_test
@@ -483,15 +589,25 @@ set_target_properties( ztk_count_test PROPERTIES
   LINKER_LANGUAGE CXX
   RUNTIME_OUTPUT_DIRECTORY ${ZEDA_EXAMPLE_ZTK_OUTPUT_DIR}
 )
-
 add_custom_command(TARGET ztk_count_test
   POST_BUILD COMMAND ${CMAKE_COMMAND} -E copy
   ${PROJECT_SOURCE_DIR}/zeda/example/ztk/calcurator.ztk
   ${PROJECT_SOURCE_DIR}/zeda/example/ztk/counttest.ztk
+  ${PROJECT_SOURCE_DIR}/zeda/example/ztk/tag_test.ztk
   ${PROJECT_SOURCE_DIR}/zeda/example/ztk/test1.ztk
   ${PROJECT_SOURCE_DIR}/zeda/example/ztk/test2.ztk
   ${PROJECT_SOURCE_DIR}/zeda/example/ztk/test3.ztk
+  ${PROJECT_SOURCE_DIR}/zeda/example/ztk/print_test.ztk
   $<TARGET_FILE_DIR:ztk_count_test>/
+)
+add_executable( ztk_cpp_parse_test
+  zeda/example/ztk/ztk_cpp_parse_test.cpp
+)
+target_include_directories( ztk_cpp_parse_test PUBLIC ${ZEDA_INCLUDE_DIR})
+target_link_libraries( ztk_cpp_parse_test PUBLIC ${ZEDA_EXAMPLE_LINK_LIB} )
+set_target_properties( ztk_cpp_parse_test PROPERTIES
+  LINKER_LANGUAGE CXX
+  RUNTIME_OUTPUT_DIRECTORY ${ZEDA_EXAMPLE_ZTK_OUTPUT_DIR}
 )
 
 add_executable( ztk_eval_test
@@ -662,12 +778,32 @@ set_target_properties( le_test PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY ${ZM_TEST_OUTPUT_DIR}
 )
 
+add_executable( mat_decomp_test
+  zm/test/mat_decomp_test.c
+)
+target_include_directories( mat_decomp_test PUBLIC ${ZM_INCLUDE_DIR})
+target_link_libraries( mat_decomp_test PUBLIC ${ZM_TEST_LINK_LIB} )
+set_target_properties( mat_decomp_test PROPERTIES
+  LINKER_LANGUAGE CXX
+  RUNTIME_OUTPUT_DIRECTORY ${ZM_TEST_OUTPUT_DIR}
+)
+
 add_executable( mat_eig_test
   zm/test/mat_eig_test.c
 )
 target_include_directories( mat_eig_test PUBLIC ${ZM_INCLUDE_DIR})
 target_link_libraries( mat_eig_test PUBLIC ${ZM_TEST_LINK_LIB} )
 set_target_properties( mat_eig_test PROPERTIES
+  LINKER_LANGUAGE CXX
+  RUNTIME_OUTPUT_DIRECTORY ${ZM_TEST_OUTPUT_DIR}
+)
+
+add_executable( mat_eq_test
+  zm/test/mat_eq_test.c
+)
+target_include_directories( mat_eq_test PUBLIC ${ZM_INCLUDE_DIR})
+target_link_libraries( mat_eq_test PUBLIC ${ZM_TEST_LINK_LIB} )
+set_target_properties( mat_eq_test PROPERTIES
   LINKER_LANGUAGE CXX
   RUNTIME_OUTPUT_DIRECTORY ${ZM_TEST_OUTPUT_DIR}
 )
@@ -712,6 +848,46 @@ set_target_properties( pex_test PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY ${ZM_TEST_OUTPUT_DIR}
 )
 
+add_executable( opt_linesearch_test
+  zm/test/opt_linesearch_test.c
+)
+target_include_directories( opt_linesearch_test PUBLIC ${ZM_INCLUDE_DIR} )
+target_link_libraries( opt_linesearch_test PUBLIC ${ZM_TEST_LINK_LIB} )
+set_target_properties( opt_linesearch_test PROPERTIES
+  LINKER_LANGUAGE CXX
+  RUNTIME_OUTPUT_DIRECTORY ${ZM_TEST_OUTPUT_DIR}
+)
+
+add_executable( opt_lp_test
+  zm/test/opt_lp_test.c
+)
+target_include_directories( opt_lp_test PUBLIC ${ZM_INCLUDE_DIR} )
+target_link_libraries( opt_lp_test PUBLIC ${ZM_TEST_LINK_LIB} )
+set_target_properties( opt_lp_test PROPERTIES
+  LINKER_LANGUAGE CXX
+  RUNTIME_OUTPUT_DIRECTORY ${ZM_TEST_OUTPUT_DIR}
+)
+
+add_executable( opt_lcp_test
+  zm/test/opt_lcp_test.c
+)
+target_include_directories( opt_lcp_test PUBLIC ${ZM_INCLUDE_DIR} )
+target_link_libraries( opt_lcp_test PUBLIC ${ZM_TEST_LINK_LIB} )
+set_target_properties( opt_lcp_test PROPERTIES
+  LINKER_LANGUAGE CXX
+  RUNTIME_OUTPUT_DIRECTORY ${ZM_TEST_OUTPUT_DIR}
+)
+
+add_executable( opt_qp_test
+  zm/test/opt_qp_test.c
+)
+target_include_directories( opt_qp_test PUBLIC ${ZM_INCLUDE_DIR} )
+target_link_libraries( opt_qp_test PUBLIC ${ZM_TEST_LINK_LIB} )
+set_target_properties( opt_qp_test PROPERTIES
+  LINKER_LANGUAGE CXX
+  RUNTIME_OUTPUT_DIRECTORY ${ZM_TEST_OUTPUT_DIR}
+)
+
 add_executable( raw_mat_test
   zm/test/raw_mat_test.c
 )
@@ -742,6 +918,16 @@ set_target_properties( stat_test PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY ${ZM_TEST_OUTPUT_DIR}
 )
 
+add_executable( tensor_test
+  zm/test/tensor_test.c
+)
+target_include_directories( tensor_test PUBLIC ${ZM_INCLUDE_DIR})
+target_link_libraries( tensor_test PUBLIC ${ZM_TEST_LINK_LIB} )
+set_target_properties( tensor_test PROPERTIES
+  LINKER_LANGUAGE CXX
+  RUNTIME_OUTPUT_DIRECTORY ${ZM_TEST_OUTPUT_DIR}
+)
+
 
 add_executable( vec_test
   zm/test/vec_test.c
@@ -752,6 +938,97 @@ set_target_properties( vec_test PROPERTIES
   LINKER_LANGUAGE CXX
   RUNTIME_OUTPUT_DIRECTORY ${ZM_TEST_OUTPUT_DIR}
 )
+
+add_executable( vec_cpp_test
+  zm/test/vec_cpp_test.cpp
+)
+target_include_directories( vec_cpp_test PUBLIC ${ZM_INCLUDE_DIR})
+target_link_libraries( vec_cpp_test PUBLIC ${ZM_TEST_LINK_LIB} )
+set_target_properties( vec_cpp_test PROPERTIES
+  LINKER_LANGUAGE CXX
+  RUNTIME_OUTPUT_DIRECTORY ${ZM_TEST_OUTPUT_DIR}
+)
+
+add_executable( expansion_test
+  zm/test/expansion_test.c
+)
+target_include_directories( expansion_test PUBLIC ${ZM_INCLUDE_DIR} )
+target_link_libraries( expansion_test PUBLIC ${ZM_TEST_LINK_LIB} )
+set_target_properties( expansion_test PROPERTIES
+  LINKER_LANGUAGE CXX
+  RUNTIME_OUTPUT_DIRECTORY ${ZM_TEST_OUTPUT_DIR}
+)
+
+add_executable( mva_test
+  zm/test/mva_test.c
+)
+target_include_directories( mva_test PUBLIC ${ZM_INCLUDE_DIR} )
+target_link_libraries( mva_test PUBLIC ${ZM_TEST_LINK_LIB} )
+set_target_properties( mva_test PROPERTIES
+  LINKER_LANGUAGE CXX
+  RUNTIME_OUTPUT_DIRECTORY ${ZM_TEST_OUTPUT_DIR}
+)
+
+add_executable( nle_se_test
+  zm/test/nle_se_test.c
+)
+target_include_directories( nle_se_test PUBLIC ${ZM_INCLUDE_DIR} )
+target_link_libraries( nle_se_test PUBLIC ${ZM_TEST_LINK_LIB} )
+set_target_properties( nle_se_test PROPERTIES
+  LINKER_LANGUAGE CXX
+  RUNTIME_OUTPUT_DIRECTORY ${ZM_TEST_OUTPUT_DIR}
+)
+
+# add_executable( nle_test
+#   zm/test/nle_test.c
+# )
+# target_include_directories( nle_test PUBLIC ${ZM_INCLUDE_DIR} )
+# target_link_libraries( nle_test PUBLIC ${ZM_TEST_LINK_LIB} )
+# set_target_properties( nle_test PROPERTIES
+#   LINKER_LANGUAGE CXX
+#   RUNTIME_OUTPUT_DIRECTORY ${ZM_TEST_OUTPUT_DIR}
+# )
+
+add_executable( ode_test
+  zm/test/ode_test.c
+)
+target_include_directories( ode_test PUBLIC ${ZM_INCLUDE_DIR} )
+target_link_libraries( ode_test PUBLIC ${ZM_TEST_LINK_LIB} )
+set_target_properties( ode_test PROPERTIES
+  LINKER_LANGUAGE CXX
+  RUNTIME_OUTPUT_DIRECTORY ${ZM_TEST_OUTPUT_DIR}
+)
+
+add_executable( cmat_test
+  zm/test/cmat_test.c
+)
+target_include_directories( cmat_test PUBLIC ${ZM_INCLUDE_DIR} )
+target_link_libraries( cmat_test PUBLIC ${ZM_TEST_LINK_LIB} )
+set_target_properties( cmat_test PROPERTIES
+  LINKER_LANGUAGE CXX
+  RUNTIME_OUTPUT_DIRECTORY ${ZM_TEST_OUTPUT_DIR}
+)
+
+add_executable( ip_test
+  zm/test/ip_test.c
+)
+target_include_directories( ip_test PUBLIC ${ZM_INCLUDE_DIR} )
+target_link_libraries( ip_test PUBLIC ${ZM_TEST_LINK_LIB} )
+set_target_properties( ip_test PROPERTIES
+  LINKER_LANGUAGE CXX
+  RUNTIME_OUTPUT_DIRECTORY ${ZM_TEST_OUTPUT_DIR}
+)
+
+# add_executable( opt_dm_test
+#   zm/test/opt_dm_test.c
+# )
+# target_include_directories( opt_dm_test PUBLIC ${ZM_INCLUDE_DIR} )
+# target_link_libraries( opt_dm_test PUBLIC ${ZM_TEST_LINK_LIB} )
+# set_target_properties( opt_dm_test PROPERTIES
+#   LINKER_LANGUAGE CXX
+#   RUNTIME_OUTPUT_DIRECTORY ${ZM_TEST_OUTPUT_DIR}
+# )
+
 
 
 # zm app ----------------------------------------------------------------------
@@ -1202,37 +1479,6 @@ set_target_properties( hotelling_test PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY ${ZM_EXAMPLE_LE_OUTPUT_DIR}
 )
 
-add_executable( le_benchmark_test
-  zm/example/le/le_benchmark_test.c
-)
-target_include_directories( le_benchmark_test PUBLIC ${ZM_INCLUDE_DIR} )
-target_link_libraries( le_benchmark_test PUBLIC ${ZM_EXAMPLE_LINK_LIB} )
-set_target_properties( le_benchmark_test PROPERTIES
-  LINKER_LANGUAGE CXX
-  RUNTIME_OUTPUT_DIRECTORY ${ZM_EXAMPLE_LE_OUTPUT_DIR}
-)
-
-add_executable( le_gen_benchmark_test
-  zm/example/le/le_gen_benchmark_test.c
-)
-target_include_directories( le_gen_benchmark_test PUBLIC ${ZM_INCLUDE_DIR} )
-target_link_libraries( le_gen_benchmark_test PUBLIC ${ZM_EXAMPLE_LINK_LIB} )
-set_target_properties( le_gen_benchmark_test PROPERTIES
-  LINKER_LANGUAGE CXX
-  RUNTIME_OUTPUT_DIRECTORY ${ZM_EXAMPLE_LE_OUTPUT_DIR}
-)
-
-
-add_executable( le_nullspace_test
-  zm/example/le/le_nullspace_test.c
-)
-target_include_directories( le_nullspace_test PUBLIC ${ZM_INCLUDE_DIR} )
-target_link_libraries( le_nullspace_test PUBLIC ${ZM_EXAMPLE_LINK_LIB} )
-set_target_properties( le_nullspace_test PROPERTIES
-  LINKER_LANGUAGE CXX
-  RUNTIME_OUTPUT_DIRECTORY ${ZM_EXAMPLE_LE_OUTPUT_DIR}
-)
-
 add_executable( le_ref_test
   zm/example/le/le_ref_test.c
 )
@@ -1242,27 +1488,6 @@ set_target_properties( le_ref_test PROPERTIES
   LINKER_LANGUAGE CXX
   RUNTIME_OUTPUT_DIRECTORY ${ZM_EXAMPLE_LE_OUTPUT_DIR}
 )
-
-add_executable( le_sr_nullspace_test
-  zm/example/le/le_sr_nullspace_test.c
-)
-target_include_directories( le_sr_nullspace_test PUBLIC ${ZM_INCLUDE_DIR} )
-target_link_libraries( le_sr_nullspace_test PUBLIC ${ZM_EXAMPLE_LINK_LIB} )
-set_target_properties( le_sr_nullspace_test PROPERTIES
-  LINKER_LANGUAGE CXX
-  RUNTIME_OUTPUT_DIRECTORY ${ZM_EXAMPLE_LE_OUTPUT_DIR}
-)
-
-add_executable( matdecomp_benchmark_test
-  zm/example/le/matdecomp_benchmark_test.c
-)
-target_include_directories( matdecomp_benchmark_test PUBLIC ${ZM_INCLUDE_DIR} )
-target_link_libraries( matdecomp_benchmark_test PUBLIC ${ZM_EXAMPLE_LINK_LIB} )
-set_target_properties( matdecomp_benchmark_test PROPERTIES
-  LINKER_LANGUAGE CXX
-  RUNTIME_OUTPUT_DIRECTORY ${ZM_EXAMPLE_LE_OUTPUT_DIR}
-)
-
 
 set(ZM_EXAMPLE_MAT_OUTPUT_DIR
   "${ZM_EXAMPLE_OUTPUT_DIR}/mat"
@@ -1284,16 +1509,6 @@ add_executable( mat_norm_test
 target_include_directories( mat_norm_test PUBLIC ${ZM_INCLUDE_DIR} )
 target_link_libraries( mat_norm_test PUBLIC ${ZM_EXAMPLE_LINK_LIB} )
 set_target_properties( mat_norm_test PROPERTIES
-  LINKER_LANGUAGE CXX
-  RUNTIME_OUTPUT_DIRECTORY ${ZM_EXAMPLE_MAT_OUTPUT_DIR}
-)
-
-add_executable( mat_reg_test
-  zm/example/mat/mat_reg_test.c
-)
-target_include_directories( mat_reg_test PUBLIC ${ZM_INCLUDE_DIR} )
-target_link_libraries( mat_reg_test PUBLIC ${ZM_EXAMPLE_LINK_LIB} )
-set_target_properties( mat_reg_test PROPERTIES
   LINKER_LANGUAGE CXX
   RUNTIME_OUTPUT_DIRECTORY ${ZM_EXAMPLE_MAT_OUTPUT_DIR}
 )
@@ -1494,15 +1709,6 @@ set_target_properties( single_test PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY ${ZM_EXAMPLE_NLE_OUTPUT_DIR}
 )
 
-add_executable( ss_test
-  zm/example/nle/ss_test.c
-)
-target_include_directories( ss_test PUBLIC ${ZM_INCLUDE_DIR} )
-target_link_libraries( ss_test PUBLIC ${ZM_EXAMPLE_LINK_LIB} )
-set_target_properties( ss_test PROPERTIES
-  LINKER_LANGUAGE CXX
-  RUNTIME_OUTPUT_DIRECTORY ${ZM_EXAMPLE_NLE_OUTPUT_DIR}
-)
 
 set(ZM_EXAMPLE_NURBS_OUTPUT_DIR
   "${ZM_EXAMPLE_OUTPUT_DIR}/nurbs"
@@ -1563,46 +1769,6 @@ set(ZM_EXAMPLE_ODE_OUTPUT_DIR
   "${ZM_EXAMPLE_OUTPUT_DIR}/ode"
 )
 
-add_executable( adams_test
-  zm/example/ode/adams_test.c
-)
-target_include_directories( adams_test PUBLIC ${ZM_INCLUDE_DIR} )
-target_link_libraries( adams_test PUBLIC ${ZM_EXAMPLE_LINK_LIB} )
-set_target_properties( adams_test PROPERTIES
-  LINKER_LANGUAGE CXX
-  RUNTIME_OUTPUT_DIRECTORY ${ZM_EXAMPLE_ODE_OUTPUT_DIR}
-)
-
-add_executable( beuler_test
-  zm/example/ode/beuler_test.c
-)
-target_include_directories( beuler_test PUBLIC ${ZM_INCLUDE_DIR} )
-target_link_libraries( beuler_test PUBLIC ${ZM_EXAMPLE_LINK_LIB} )
-set_target_properties( beuler_test PROPERTIES
-  LINKER_LANGUAGE CXX
-  RUNTIME_OUTPUT_DIRECTORY ${ZM_EXAMPLE_ODE_OUTPUT_DIR}
-)
-
-add_executable( cmp_test_example
-  zm/example/ode/cmp_test.c
-)
-target_include_directories( cmp_test_example PUBLIC ${ZM_INCLUDE_DIR} )
-target_link_libraries( cmp_test_example PUBLIC ${ZM_EXAMPLE_LINK_LIB} )
-set_target_properties( cmp_test_example PROPERTIES
-  LINKER_LANGUAGE CXX
-  RUNTIME_OUTPUT_DIRECTORY ${ZM_EXAMPLE_ODE_OUTPUT_DIR}
-)
-
-add_executable( cmp2_test
-  zm/example/ode/cmp2_test.c
-)
-target_include_directories( cmp2_test PUBLIC ${ZM_INCLUDE_DIR} )
-target_link_libraries( cmp2_test PUBLIC ${ZM_EXAMPLE_LINK_LIB} )
-set_target_properties( cmp2_test PROPERTIES
-  LINKER_LANGUAGE CXX
-  RUNTIME_OUTPUT_DIRECTORY ${ZM_EXAMPLE_ODE_OUTPUT_DIR}
-)
-
 add_executable( cmp_dc_test
   zm/example/ode/cmp_dc_test.c
 )
@@ -1638,136 +1804,35 @@ add_custom_command(TARGET dualpend_test
   $<TARGET_FILE_DIR:dualpend_test>/
 )
 
-add_executable( euler_test
-  zm/example/ode/euler_test.c
+add_executable( ode2_cmp_test
+  zm/example/ode/ode2_cmp_test.c
 )
-target_include_directories( euler_test PUBLIC ${ZM_INCLUDE_DIR} )
-target_link_libraries( euler_test PUBLIC ${ZM_EXAMPLE_LINK_LIB} )
-set_target_properties( euler_test PROPERTIES
+target_include_directories( ode2_cmp_test PUBLIC ${ZM_INCLUDE_DIR} )
+target_link_libraries( ode2_cmp_test PUBLIC ${ZM_EXAMPLE_LINK_LIB} )
+set_target_properties( ode2_cmp_test PROPERTIES
   LINKER_LANGUAGE CXX
   RUNTIME_OUTPUT_DIRECTORY ${ZM_EXAMPLE_ODE_OUTPUT_DIR}
 )
 
-add_executable( gauss_test
-  zm/example/ode/gauss_test.c
+add_executable( ode_cmp_circle_test
+  zm/example/ode/ode_cmp_circle_test.c
 )
-target_include_directories( gauss_test PUBLIC ${ZM_INCLUDE_DIR} )
-target_link_libraries( gauss_test PUBLIC ${ZM_EXAMPLE_LINK_LIB} )
-set_target_properties( gauss_test PROPERTIES
+target_include_directories( ode_cmp_circle_test PUBLIC ${ZM_INCLUDE_DIR} )
+target_link_libraries( ode_cmp_circle_test PUBLIC ${ZM_EXAMPLE_LINK_LIB} )
+set_target_properties( ode_cmp_circle_test PROPERTIES
   LINKER_LANGUAGE CXX
   RUNTIME_OUTPUT_DIRECTORY ${ZM_EXAMPLE_ODE_OUTPUT_DIR}
 )
 
-add_executable( gear_test
-  zm/example/ode/gear_test.c
+add_executable( ode_cmp_exp_test
+  zm/example/ode/ode_cmp_exp_test.c
 )
-target_include_directories( gear_test PUBLIC ${ZM_INCLUDE_DIR} )
-target_link_libraries( gear_test PUBLIC ${ZM_EXAMPLE_LINK_LIB} )
-set_target_properties( gear_test PROPERTIES
+target_include_directories( ode_cmp_exp_test PUBLIC ${ZM_INCLUDE_DIR} )
+target_link_libraries( ode_cmp_exp_test PUBLIC ${ZM_EXAMPLE_LINK_LIB} )
+set_target_properties( ode_cmp_exp_test PROPERTIES
   LINKER_LANGUAGE CXX
   RUNTIME_OUTPUT_DIRECTORY ${ZM_EXAMPLE_ODE_OUTPUT_DIR}
 )
-
-add_executable( heun_test
-  zm/example/ode/heun_test.c
-)
-target_include_directories( heun_test PUBLIC ${ZM_INCLUDE_DIR} )
-target_link_libraries( heun_test PUBLIC ${ZM_EXAMPLE_LINK_LIB} )
-set_target_properties( heun_test PROPERTIES
-  LINKER_LANGUAGE CXX
-  RUNTIME_OUTPUT_DIRECTORY ${ZM_EXAMPLE_ODE_OUTPUT_DIR}
-)
-
-add_executable( ode2_leapfrog_test
-  zm/example/ode/ode2_leapfrog_test.c
-)
-target_include_directories( ode2_leapfrog_test PUBLIC ${ZM_INCLUDE_DIR} )
-target_link_libraries( ode2_leapfrog_test PUBLIC ${ZM_EXAMPLE_LINK_LIB} )
-set_target_properties( ode2_leapfrog_test PROPERTIES
-  LINKER_LANGUAGE CXX
-  RUNTIME_OUTPUT_DIRECTORY ${ZM_EXAMPLE_ODE_OUTPUT_DIR}
-)
-
-add_executable( ode2_regular_test
-  zm/example/ode/ode2_regular_test.c
-)
-target_include_directories( ode2_regular_test PUBLIC ${ZM_INCLUDE_DIR} )
-target_link_libraries( ode2_regular_test PUBLIC ${ZM_EXAMPLE_LINK_LIB} )
-set_target_properties( ode2_regular_test PROPERTIES
-  LINKER_LANGUAGE CXX
-  RUNTIME_OUTPUT_DIRECTORY ${ZM_EXAMPLE_ODE_OUTPUT_DIR}
-)
-
-add_executable( ode2_sympl_test
-  zm/example/ode/ode2_sympl_test.c
-)
-target_include_directories( ode2_sympl_test PUBLIC ${ZM_INCLUDE_DIR} )
-target_link_libraries( ode2_sympl_test PUBLIC ${ZM_EXAMPLE_LINK_LIB} )
-set_target_properties( ode2_sympl_test PROPERTIES
-  LINKER_LANGUAGE CXX
-  RUNTIME_OUTPUT_DIRECTORY ${ZM_EXAMPLE_ODE_OUTPUT_DIR}
-)
-
-add_executable( radau_test
-  zm/example/ode/radau_test.c
-)
-target_include_directories( radau_test PUBLIC ${ZM_INCLUDE_DIR} )
-target_link_libraries( radau_test PUBLIC ${ZM_EXAMPLE_LINK_LIB} )
-set_target_properties( radau_test PROPERTIES
-  LINKER_LANGUAGE CXX
-  RUNTIME_OUTPUT_DIRECTORY ${ZM_EXAMPLE_ODE_OUTPUT_DIR}
-)
-
-add_executable( rk4_test
-  zm/example/ode/rk4_test.c
-)
-target_include_directories( rk4_test PUBLIC ${ZM_INCLUDE_DIR} )
-target_link_libraries( rk4_test PUBLIC ${ZM_EXAMPLE_LINK_LIB} )
-set_target_properties( rk4_test PROPERTIES
-  LINKER_LANGUAGE CXX
-  RUNTIME_OUTPUT_DIRECTORY ${ZM_EXAMPLE_ODE_OUTPUT_DIR}
-)
-
-add_executable( rk5_test
-  zm/example/ode/rk5_test.c
-)
-target_include_directories( rk5_test PUBLIC ${ZM_INCLUDE_DIR} )
-target_link_libraries( rk5_test PUBLIC ${ZM_EXAMPLE_LINK_LIB} )
-set_target_properties( rk5_test PROPERTIES
-  LINKER_LANGUAGE CXX
-  RUNTIME_OUTPUT_DIRECTORY ${ZM_EXAMPLE_ODE_OUTPUT_DIR}
-)
-
-add_executable( rkf45_test
-  zm/example/ode/rkf45_test.c
-)
-target_include_directories( rkf45_test PUBLIC ${ZM_INCLUDE_DIR} )
-target_link_libraries( rkf45_test PUBLIC ${ZM_EXAMPLE_LINK_LIB} )
-set_target_properties( rkf45_test PROPERTIES
-  LINKER_LANGUAGE CXX
-  RUNTIME_OUTPUT_DIRECTORY ${ZM_EXAMPLE_ODE_OUTPUT_DIR}
-)
-
-add_executable( rkg_test
-  zm/example/ode/rkg_test.c
-)
-target_include_directories( rkg_test PUBLIC ${ZM_INCLUDE_DIR} )
-target_link_libraries( rkg_test PUBLIC ${ZM_EXAMPLE_LINK_LIB} )
-set_target_properties( rkg_test PROPERTIES
-  LINKER_LANGUAGE CXX
-  RUNTIME_OUTPUT_DIRECTORY ${ZM_EXAMPLE_ODE_OUTPUT_DIR}
-)
-
-add_executable( tr_test
-  zm/example/ode/tr_test.c
-)
-target_include_directories( tr_test PUBLIC ${ZM_INCLUDE_DIR} )
-target_link_libraries( tr_test PUBLIC ${ZM_EXAMPLE_LINK_LIB} )
-set_target_properties( tr_test PROPERTIES
-  LINKER_LANGUAGE CXX
-  RUNTIME_OUTPUT_DIRECTORY ${ZM_EXAMPLE_ODE_OUTPUT_DIR}
-)
-
 
 set(ZM_EXAMPLE_OPT_OUTPUT_DIR
   "${ZM_EXAMPLE_OUTPUT_DIR}/opt"
@@ -1789,16 +1854,6 @@ add_executable( lcp_benchmark_test
 target_include_directories( lcp_benchmark_test PUBLIC ${ZM_INCLUDE_DIR} )
 target_link_libraries( lcp_benchmark_test PUBLIC ${ZM_EXAMPLE_LINK_LIB} )
 set_target_properties( lcp_benchmark_test PROPERTIES
-  LINKER_LANGUAGE CXX
-  RUNTIME_OUTPUT_DIRECTORY ${ZM_EXAMPLE_OPT_OUTPUT_DIR}
-)
-
-add_executable( line_search_test
-  zm/example/opt/line_search_test.c
-)
-target_include_directories( line_search_test PUBLIC ${ZM_INCLUDE_DIR} )
-target_link_libraries( line_search_test PUBLIC ${ZM_EXAMPLE_LINK_LIB} )
-set_target_properties( line_search_test PROPERTIES
   LINKER_LANGUAGE CXX
   RUNTIME_OUTPUT_DIRECTORY ${ZM_EXAMPLE_OPT_OUTPUT_DIR}
 )
@@ -1842,27 +1897,6 @@ set_target_properties( opt_benchmark_test PROPERTIES
   LINKER_LANGUAGE CXX
   RUNTIME_OUTPUT_DIRECTORY ${ZM_EXAMPLE_OPT_OUTPUT_DIR}
 )
-
-add_executable( qp_benchmark_test
-  zm/example/opt/qp_benchmark_test.c
-)
-target_include_directories( qp_benchmark_test PUBLIC ${ZM_INCLUDE_DIR} )
-target_link_libraries( qp_benchmark_test PUBLIC ${ZM_EXAMPLE_LINK_LIB} )
-set_target_properties( qp_benchmark_test PROPERTIES
-  LINKER_LANGUAGE CXX
-  RUNTIME_OUTPUT_DIRECTORY ${ZM_EXAMPLE_OPT_OUTPUT_DIR}
-)
-
-add_executable( qp_test
-  zm/example/opt/qp_test.c
-)
-target_include_directories( qp_test PUBLIC ${ZM_INCLUDE_DIR} )
-target_link_libraries( qp_test PUBLIC ${ZM_EXAMPLE_LINK_LIB} )
-set_target_properties( qp_test PROPERTIES
-  LINKER_LANGUAGE CXX
-  RUNTIME_OUTPUT_DIRECTORY ${ZM_EXAMPLE_OPT_OUTPUT_DIR}
-)
-
 
 set(ZM_EXAMPLE_OSCILLATOR_OUTPUT_DIR
   "${ZM_EXAMPLE_OUTPUT_DIR}/oscillator"
@@ -2253,6 +2287,16 @@ set_target_properties( sf_beta_test PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY ${ZM_EXAMPLE_SF_OUTPUT_DIR}
 )
 
+add_executable( cdf_test
+  zm/example/sf/cdf_test.c
+)
+target_include_directories( cdf_test PUBLIC ${ZM_INCLUDE_DIR} )
+target_link_libraries( cdf_test PUBLIC ${ZM_EXAMPLE_LINK_LIB} )
+set_target_properties( cdf_test PROPERTIES
+  LINKER_LANGUAGE CXX
+  RUNTIME_OUTPUT_DIRECTORY ${ZM_EXAMPLE_SF_OUTPUT_DIR}
+)
+
 add_executable( erf_test
   zm/example/sf/erf_test.c
 )
@@ -2376,9 +2420,9 @@ set_target_properties( vec_sort_test PROPERTIES
 
 # neuz ----------------------------------------------------------------------
 
+
 file(GLOB NEUZ_SOURCES
-  neuz/src/neuz_activator.c
-  neuz/src/neuz_neuron.c
+  neuz/src/?*.c
 )
 
 set_source_files_properties(${NEUZ_SOURCES} PROPERTIES LANGUAGE CXX)
@@ -2493,6 +2537,15 @@ add_custom_command(TARGET xor_test
   POST_BUILD COMMAND ${CMAKE_COMMAND} -E copy
   ${PROJECT_SOURCE_DIR}/neuz/example/xor.ztk
   $<TARGET_FILE_DIR:xor_test>/
+)
+add_executable( xor_cpp_test
+  neuz/example/xor_cpp_test.cpp
+)
+target_include_directories( xor_cpp_test PUBLIC ${NEUZ_INCLUDE_DIR} )
+target_link_libraries( xor_cpp_test PUBLIC ${NEUZ_EXAMPLE_LINK_LIB} )
+set_target_properties( xor_cpp_test PROPERTIES
+  LINKER_LANGUAGE CXX
+  RUNTIME_OUTPUT_DIRECTORY ${NEUZ_EXAMPLE_OUTPUT_DIR}
 )
 
 # dzco ----------------------------------------------------------------------
@@ -2767,16 +2820,6 @@ set_target_properties( pole_assign_test PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY ${DZCO_EXAMPLE_LIN_OUTPUT_DIR}
 )
 
-add_executable( riccati_benchmark_test
-  dzco/example/lin/riccati_benchmark_test.c
-)
-target_include_directories( riccati_benchmark_test PUBLIC ${DZCO_INCLUDE_DIR} )
-target_link_libraries( riccati_benchmark_test PUBLIC ${DZCO_EXAMPLE_LINK_LIB} )
-set_target_properties( riccati_benchmark_test PROPERTIES
-  LINKER_LANGUAGE CXX
-  RUNTIME_OUTPUT_DIRECTORY ${DZCO_EXAMPLE_LIN_OUTPUT_DIR}
-)
-
 add_executable( statefeedback_test
   dzco/example/lin/statefeedback_test.c
 )
@@ -3047,6 +3090,8 @@ target_precompile_headers(zeo PUBLIC ${ZEO_HEADERS})
 
 target_compile_definitions(zeo PRIVATE __ZEO_BUILD_DLL__)
 
+add_compile_definitions(__ZEO_USE_DAE true)
+
 if (MSVC)
   # default C version is ANSI C89/90 at MSVC
   target_compile_definitions(zeo PRIVATE _CRT_SECURE_NO_WARNINGS)
@@ -3082,6 +3127,7 @@ set(ZEO_TEST_OUTPUT_DIR
 
 file(GLOB ZEO_TEST_SOURCES
   zeo/test/?*.c
+  zeo/test/?*.cpp
 )
 set_source_files_properties(${ZEO_TEST_SOURCES} PROPERTIES LANGUAGE CXX )
 
@@ -3127,6 +3173,24 @@ add_executable( coord2d_test
 )
 target_link_libraries( coord2d_test PUBLIC ${ZEO_TEST_LINK_LIB} )
 set_target_properties( coord2d_test PROPERTIES
+  LINKER_LANGUAGE CXX
+  RUNTIME_OUTPUT_DIRECTORY ${ZEO_TEST_OUTPUT_DIR}
+)
+
+add_executable( cpp_frame3d_test
+  zeo/test/cpp_frame3d_test.cpp
+)
+target_link_libraries( cpp_frame3d_test PUBLIC ${ZEO_TEST_LINK_LIB} )
+set_target_properties( cpp_frame3d_test PROPERTIES
+  LINKER_LANGUAGE CXX
+  RUNTIME_OUTPUT_DIRECTORY ${ZEO_TEST_OUTPUT_DIR}
+)
+
+add_executable( cpp_vec3d_data_test
+  zeo/test/cpp_vec3d_data_test.cpp
+)
+target_link_libraries( cpp_vec3d_data_test PUBLIC ${ZEO_TEST_LINK_LIB} )
+set_target_properties( cpp_vec3d_data_test PROPERTIES
   LINKER_LANGUAGE CXX
   RUNTIME_OUTPUT_DIRECTORY ${ZEO_TEST_OUTPUT_DIR}
 )
@@ -3248,15 +3312,6 @@ set_target_properties( zeo_misc_test PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY ${ZEO_TEST_OUTPUT_DIR}
 )
 
-add_executable( shape_test
-  zeo/test/shape_test.c
-)
-target_link_libraries( shape_test PUBLIC ${ZEO_TEST_LINK_LIB} )
-set_target_properties( shape_test PROPERTIES
-  LINKER_LANGUAGE CXX
-  RUNTIME_OUTPUT_DIRECTORY ${ZEO_TEST_OUTPUT_DIR}
-)
-
 add_executable( sphere_test
   zeo/test/sphere_test.c
 )
@@ -3320,6 +3375,139 @@ set_target_properties( vec6d_test PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY ${ZEO_TEST_OUTPUT_DIR}
 )
 
+add_executable( cc3d_test
+  zeo/test/cc3d_test.c
+)
+target_link_libraries( cc3d_test PUBLIC ${ZEO_TEST_LINK_LIB} )
+set_target_properties( cc3d_test PROPERTIES
+  LINKER_LANGUAGE CXX
+  RUNTIME_OUTPUT_DIRECTORY ${ZEO_TEST_OUTPUT_DIR}
+)
+
+add_executable( col_box_test
+  zeo/test/col_box_test.c
+)
+target_link_libraries( col_box_test PUBLIC ${ZEO_TEST_LINK_LIB} )
+set_target_properties( col_box_test PROPERTIES
+  LINKER_LANGUAGE CXX
+  RUNTIME_OUTPUT_DIRECTORY ${ZEO_TEST_OUTPUT_DIR}
+)
+
+add_executable( col_pg_test
+  zeo/test/col_pg_test.c
+)
+target_link_libraries( col_pg_test PUBLIC ${ZEO_TEST_LINK_LIB} )
+set_target_properties( col_pg_test PROPERTIES
+  LINKER_LANGUAGE CXX
+  RUNTIME_OUTPUT_DIRECTORY ${ZEO_TEST_OUTPUT_DIR}
+)
+
+add_executable( convexhull2d_test
+  zeo/test/convexhull2d_test.c
+)
+target_link_libraries( convexhull2d_test PUBLIC ${ZEO_TEST_LINK_LIB} )
+set_target_properties( convexhull2d_test PROPERTIES
+  LINKER_LANGUAGE CXX
+  RUNTIME_OUTPUT_DIRECTORY ${ZEO_TEST_OUTPUT_DIR}
+)
+
+add_executable( convexhull3d_test
+  zeo/test/convexhull3d_test.c
+)
+target_link_libraries( convexhull3d_test PUBLIC ${ZEO_TEST_LINK_LIB} )
+set_target_properties( convexhull3d_test PROPERTIES
+  LINKER_LANGUAGE CXX
+  RUNTIME_OUTPUT_DIRECTORY ${ZEO_TEST_OUTPUT_DIR}
+)
+
+add_executable( inside_test
+  zeo/test/inside_test.c
+)
+target_link_libraries( inside_test PUBLIC ${ZEO_TEST_LINK_LIB} )
+set_target_properties( inside_test PROPERTIES
+  LINKER_LANGUAGE CXX
+  RUNTIME_OUTPUT_DIRECTORY ${ZEO_TEST_OUTPUT_DIR}
+)
+
+add_executable( obb_test
+  zeo/test/obb_test.c
+)
+target_link_libraries( obb_test PUBLIC ${ZEO_TEST_LINK_LIB} )
+set_target_properties( obb_test PROPERTIES
+  LINKER_LANGUAGE CXX
+  RUNTIME_OUTPUT_DIRECTORY ${ZEO_TEST_OUTPUT_DIR}
+)
+
+add_executable( orient_test
+  zeo/test/orient_test.c
+)
+target_link_libraries( orient_test PUBLIC ${ZEO_TEST_LINK_LIB} )
+set_target_properties( orient_test PROPERTIES
+  LINKER_LANGUAGE CXX
+  RUNTIME_OUTPUT_DIRECTORY ${ZEO_TEST_OUTPUT_DIR}
+)
+
+add_executable( pg2d_test
+  zeo/test/pg2d_test.c
+)
+target_link_libraries( pg2d_test PUBLIC ${ZEO_TEST_LINK_LIB} )
+set_target_properties( pg2d_test PROPERTIES
+  LINKER_LANGUAGE CXX
+  RUNTIME_OUTPUT_DIRECTORY ${ZEO_TEST_OUTPUT_DIR}
+)
+
+add_executable( ph3d_test
+  zeo/test/ph3d_test.c
+)
+target_link_libraries( ph3d_test PUBLIC ${ZEO_TEST_LINK_LIB} )
+set_target_properties( ph3d_test PROPERTIES
+  LINKER_LANGUAGE CXX
+  RUNTIME_OUTPUT_DIRECTORY ${ZEO_TEST_OUTPUT_DIR}
+)
+add_custom_command(TARGET ph3d_test
+  POST_BUILD COMMAND ${CMAKE_COMMAND} -E copy
+  ${PROJECT_SOURCE_DIR}/zeo/test/ph3d_test.ply
+  ${PROJECT_SOURCE_DIR}/zeo/test/ph3d_test_truncated.ply
+  ${ZEO_TEST_OUTPUT_DIR}/
+)
+
+
+add_executable( shape3d_test
+  zeo/test/shape3d_test.c
+)
+target_link_libraries( shape3d_test PUBLIC ${ZEO_TEST_LINK_LIB} )
+set_target_properties( shape3d_test PROPERTIES
+  LINKER_LANGUAGE CXX
+  RUNTIME_OUTPUT_DIRECTORY ${ZEO_TEST_OUTPUT_DIR}
+)
+
+add_executable( colchk_test
+  zeo/test/colchk_test.c
+)
+target_link_libraries( colchk_test PUBLIC ${ZEO_TEST_LINK_LIB} )
+set_target_properties( colchk_test PROPERTIES
+  LINKER_LANGUAGE CXX
+  RUNTIME_OUTPUT_DIRECTORY ${ZEO_TEST_OUTPUT_DIR}
+)
+
+add_executable( vec2d_data_test
+  zeo/test/vec2d_data_test.c
+)
+target_link_libraries( vec2d_data_test PUBLIC ${ZEO_TEST_LINK_LIB} )
+set_target_properties( vec2d_data_test PROPERTIES
+  LINKER_LANGUAGE CXX
+  RUNTIME_OUTPUT_DIRECTORY ${ZEO_TEST_OUTPUT_DIR}
+)
+
+add_executable( zeo_optic_test
+  zeo/test/optic_test.c
+)
+target_link_libraries( zeo_optic_test PUBLIC ${ZEO_TEST_LINK_LIB} )
+set_target_properties( zeo_optic_test PROPERTIES
+  LINKER_LANGUAGE CXX
+  RUNTIME_OUTPUT_DIRECTORY ${ZEO_TEST_OUTPUT_DIR}
+)
+
 
 # zeo app ------------------------------------------------------------------
 
@@ -3339,11 +3527,11 @@ file(GLOB ZEO_APP_SOURCES
 )
 set_source_files_properties(${ZEO_APP_SOURCES} PROPERTIES LANGUAGE CXX )
 
-add_executable( mshape2gp
-  zeo/app/mshape2gp.c
+add_executable( zeo_multishapeplot
+  zeo/app/zeo_multishapeplot.c
 )
-target_link_libraries( mshape2gp PUBLIC ${ZEO_APP_LINK_LIB} )
-set_target_properties( mshape2gp PROPERTIES
+target_link_libraries( zeo_multishapeplot PUBLIC ${ZEO_APP_LINK_LIB} )
+set_target_properties( zeo_multishapeplot PROPERTIES
   LINKER_LANGUAGE CXX
   RUNTIME_OUTPUT_DIRECTORY ${ZEO_APP_OUTPUT_DIR}
 )
@@ -3427,7 +3615,10 @@ set_target_properties( merge_test PROPERTIES
   LINKER_LANGUAGE CXX
   RUNTIME_OUTPUT_DIRECTORY ${ZEO_EXAMPLE_BREP_OUTPUT_DIR}
 )
-make_directory(${ZEO_EXAMPLE_OUTPUT_DIR}/model)
+add_custom_command(TARGET merge_test
+  POST_BUILD COMMAND ${CMAKE_COMMAND} -E make_directory
+  ${ZEO_EXAMPLE_OUTPUT_DIR}/model
+)
 add_custom_command(TARGET merge_test
   POST_BUILD COMMAND ${CMAKE_COMMAND} -E copy
   ${PROJECT_SOURCE_DIR}/zeo/example/model/octahedron.ztk
@@ -3518,22 +3709,22 @@ set_target_properties( convexhull2d_proximity_test PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY ${ZEO_EXAMPLE_BV_OUTPUT_DIR}
 )
 
-add_executable( convexhull2d_test
+add_executable( convexhull2d_test_example
   zeo/example/bv/convexhull2d_test.c
 )
-target_include_directories( convexhull2d_test PUBLIC ${ZEO_INCLUDE_DIR} )
-target_link_libraries( convexhull2d_test PUBLIC ${ZEO_EXAMPLE_LINK_LIB} )
-set_target_properties( convexhull2d_test PROPERTIES
+target_include_directories( convexhull2d_test_example PUBLIC ${ZEO_INCLUDE_DIR} )
+target_link_libraries( convexhull2d_test_example PUBLIC ${ZEO_EXAMPLE_LINK_LIB} )
+set_target_properties( convexhull2d_test_example PROPERTIES
   LINKER_LANGUAGE CXX
   RUNTIME_OUTPUT_DIRECTORY ${ZEO_EXAMPLE_BV_OUTPUT_DIR}
 )
 
-add_executable( convexhull3d_test
+add_executable( convexhull3d_test_example
   zeo/example/bv/convexhull3d_test.c
 )
-target_include_directories( convexhull3d_test PUBLIC ${ZEO_INCLUDE_DIR} )
-target_link_libraries( convexhull3d_test PUBLIC ${ZEO_EXAMPLE_LINK_LIB} )
-set_target_properties( convexhull3d_test PROPERTIES
+target_include_directories( convexhull3d_test_example PUBLIC ${ZEO_INCLUDE_DIR} )
+target_link_libraries( convexhull3d_test_example PUBLIC ${ZEO_EXAMPLE_LINK_LIB} )
+set_target_properties( convexhull3d_test_example PROPERTIES
   LINKER_LANGUAGE CXX
   RUNTIME_OUTPUT_DIRECTORY ${ZEO_EXAMPLE_BV_OUTPUT_DIR}
 )
@@ -3548,15 +3739,51 @@ set_target_properties( obb2aabb_test PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY ${ZEO_EXAMPLE_BV_OUTPUT_DIR}
 )
 
-add_executable( obb_test
+add_executable( obb_test_example
   zeo/example/bv/obb_test.c
 )
-target_include_directories( obb_test PUBLIC ${ZEO_INCLUDE_DIR} )
-target_link_libraries( obb_test PUBLIC ${ZEO_EXAMPLE_LINK_LIB} )
-set_target_properties( obb_test PROPERTIES
+target_include_directories( obb_test_example PUBLIC ${ZEO_INCLUDE_DIR} )
+target_link_libraries( obb_test_example PUBLIC ${ZEO_EXAMPLE_LINK_LIB} )
+set_target_properties( obb_test_example PROPERTIES
   LINKER_LANGUAGE CXX
   RUNTIME_OUTPUT_DIRECTORY ${ZEO_EXAMPLE_BV_OUTPUT_DIR}
 )
+
+set(ZEO_EXAMPLE_CC3D_OUTPUT_DIR
+  "${ZEO_EXAMPLE_OUTPUT_DIR}/cc3d"
+)
+
+add_executable( bool_test
+  zeo/example/cc3d/bool_test.c
+)
+target_include_directories( bool_test PUBLIC ${ZEO_INCLUDE_DIR} )
+target_link_libraries( bool_test PUBLIC ${ZEO_EXAMPLE_LINK_LIB} )
+set_target_properties( bool_test PROPERTIES
+  LINKER_LANGUAGE CXX
+  RUNTIME_OUTPUT_DIRECTORY ${ZEO_EXAMPLE_CC3D_OUTPUT_DIR}
+)
+
+add_executable( carve_test
+  zeo/example/cc3d/carve_test.c
+)
+target_include_directories( carve_test PUBLIC ${ZEO_INCLUDE_DIR} )
+target_link_libraries( carve_test PUBLIC ${ZEO_EXAMPLE_LINK_LIB} )
+set_target_properties( carve_test PROPERTIES
+  LINKER_LANGUAGE CXX
+  RUNTIME_OUTPUT_DIRECTORY ${ZEO_EXAMPLE_CC3D_OUTPUT_DIR}
+)
+
+add_executable( nonconvex_test_cc3d
+  zeo/example/cc3d/nonconvex_test.c
+)
+target_include_directories( nonconvex_test_cc3d PUBLIC ${ZEO_INCLUDE_DIR} )
+target_link_libraries( nonconvex_test_cc3d PUBLIC ${ZEO_EXAMPLE_LINK_LIB} )
+set_target_properties( nonconvex_test_cc3d PROPERTIES
+  LINKER_LANGUAGE CXX
+  RUNTIME_OUTPUT_DIRECTORY ${ZEO_EXAMPLE_CC3D_OUTPUT_DIR}
+)
+
+
 
 set(ZEO_EXAMPLE_COLCHK_OUTPUT_DIR
   "${ZEO_EXAMPLE_OUTPUT_DIR}/colchk"
@@ -3597,6 +3824,16 @@ add_executable( aabb_tri_intersect_test
 target_include_directories( aabb_tri_intersect_test PUBLIC ${ZEO_INCLUDE_DIR} )
 target_link_libraries( aabb_tri_intersect_test PUBLIC ${ZEO_EXAMPLE_LINK_LIB} )
 set_target_properties( aabb_tri_intersect_test PROPERTIES
+  LINKER_LANGUAGE CXX
+  RUNTIME_OUTPUT_DIRECTORY ${ZEO_EXAMPLE_COLCHK_OUTPUT_DIR}
+)
+
+add_executable( aabox_sphere_colchk_test
+  zeo/example/colchk/aabox_sphere_colchk_test.c
+)
+target_include_directories( aabox_sphere_colchk_test PUBLIC ${ZEO_INCLUDE_DIR} )
+target_link_libraries( aabox_sphere_colchk_test PUBLIC ${ZEO_EXAMPLE_LINK_LIB} )
+set_target_properties( aabox_sphere_colchk_test PROPERTIES
   LINKER_LANGUAGE CXX
   RUNTIME_OUTPUT_DIRECTORY ${ZEO_EXAMPLE_COLCHK_OUTPUT_DIR}
 )
@@ -3681,12 +3918,12 @@ set_target_properties( ph_intersect_test PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY ${ZEO_EXAMPLE_COLCHK_OUTPUT_DIR}
 )
 
-add_executable( vast_colchk_test
-  zeo/example/colchk/vast_colchk_test.c
+add_executable( colchk_benchmark_test
+  zeo/example/colchk/colchk_benchmark_test.c
 )
-target_include_directories( vast_colchk_test PUBLIC ${ZEO_INCLUDE_DIR} )
-target_link_libraries( vast_colchk_test PUBLIC ${ZEO_EXAMPLE_LINK_LIB} )
-set_target_properties( vast_colchk_test PROPERTIES
+target_include_directories( colchk_benchmark_test PUBLIC ${ZEO_INCLUDE_DIR} )
+target_link_libraries( colchk_benchmark_test PUBLIC ${ZEO_EXAMPLE_LINK_LIB} )
+set_target_properties( colchk_benchmark_test PROPERTIES
   LINKER_LANGUAGE CXX
   RUNTIME_OUTPUT_DIRECTORY ${ZEO_EXAMPLE_COLCHK_OUTPUT_DIR}
 )
@@ -3701,6 +3938,15 @@ set_target_properties( veclist_plane_intersect_test PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY ${ZEO_EXAMPLE_COLCHK_OUTPUT_DIR}
 )
 
+add_executable( ph_box_contact_test
+  zeo/example/colchk/ph_box_contact_test.c
+)
+target_include_directories( ph_box_contact_test PUBLIC ${ZEO_INCLUDE_DIR} )
+target_link_libraries( ph_box_contact_test PUBLIC ${ZEO_EXAMPLE_LINK_LIB} )
+set_target_properties( ph_box_contact_test PROPERTIES
+  LINKER_LANGUAGE CXX
+  RUNTIME_OUTPUT_DIRECTORY ${ZEO_EXAMPLE_COLCHK_OUTPUT_DIR}
+)
 
 set(ZEO_EXAMPLE_COLOR_OUTPUT_DIR
   "${ZEO_EXAMPLE_OUTPUT_DIR}/color"
@@ -3777,56 +4023,6 @@ add_executable( ellips2d_closest_test
 target_include_directories( ellips2d_closest_test PUBLIC ${ZEO_INCLUDE_DIR} )
 target_link_libraries( ellips2d_closest_test PUBLIC ${ZEO_EXAMPLE_LINK_LIB} )
 set_target_properties( ellips2d_closest_test PROPERTIES
-  LINKER_LANGUAGE CXX
-  RUNTIME_OUTPUT_DIRECTORY ${ZEO_EXAMPLE_ELEM_OUTPUT_DIR}
-)
-
-add_executable( tri2d_point_is_inside_test
-  zeo/example/elem/tri2d_point_is_inside_test.c
-)
-target_include_directories( tri2d_point_is_inside_test PUBLIC ${ZEO_INCLUDE_DIR} )
-target_link_libraries( tri2d_point_is_inside_test PUBLIC ${ZEO_EXAMPLE_LINK_LIB} )
-set_target_properties( tri2d_point_is_inside_test PROPERTIES
-  LINKER_LANGUAGE CXX
-  RUNTIME_OUTPUT_DIRECTORY ${ZEO_EXAMPLE_ELEM_OUTPUT_DIR}
-)
-
-add_executable( tri3d_align_test
-  zeo/example/elem/tri3d_align_test.c
-)
-target_include_directories( tri3d_align_test PUBLIC ${ZEO_INCLUDE_DIR} )
-target_link_libraries( tri3d_align_test PUBLIC ${ZEO_EXAMPLE_LINK_LIB} )
-set_target_properties( tri3d_align_test PROPERTIES
-  LINKER_LANGUAGE CXX
-  RUNTIME_OUTPUT_DIRECTORY ${ZEO_EXAMPLE_ELEM_OUTPUT_DIR}
-)
-
-add_executable( tri3d_closest_test
-  zeo/example/elem/tri3d_closest_test.c
-)
-target_include_directories( tri3d_closest_test PUBLIC ${ZEO_INCLUDE_DIR} )
-target_link_libraries( tri3d_closest_test PUBLIC ${ZEO_EXAMPLE_LINK_LIB} )
-set_target_properties( tri3d_closest_test PROPERTIES
-  LINKER_LANGUAGE CXX
-  RUNTIME_OUTPUT_DIRECTORY ${ZEO_EXAMPLE_ELEM_OUTPUT_DIR}
-)
-
-add_executable( tri3d_point_is_inside_test
-  zeo/example/elem/tri3d_point_is_inside_test.c
-)
-target_include_directories( tri3d_point_is_inside_test PUBLIC ${ZEO_INCLUDE_DIR} )
-target_link_libraries( tri3d_point_is_inside_test PUBLIC ${ZEO_EXAMPLE_LINK_LIB} )
-set_target_properties( tri3d_point_is_inside_test PROPERTIES
-  LINKER_LANGUAGE CXX
-  RUNTIME_OUTPUT_DIRECTORY ${ZEO_EXAMPLE_ELEM_OUTPUT_DIR}
-)
-
-add_executable( tri3d_point_test
-  zeo/example/elem/tri3d_point_test.c
-)
-target_include_directories( tri3d_point_test PUBLIC ${ZEO_INCLUDE_DIR} )
-target_link_libraries( tri3d_point_test PUBLIC ${ZEO_EXAMPLE_LINK_LIB} )
-set_target_properties( tri3d_point_test PROPERTIES
   LINKER_LANGUAGE CXX
   RUNTIME_OUTPUT_DIRECTORY ${ZEO_EXAMPLE_ELEM_OUTPUT_DIR}
 )
@@ -3986,77 +4182,77 @@ set_target_properties( terra_ztk_test PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY ${ZEO_EXAMPLE_MAP_OUTPUT_DIR}
 )
 
-set(ZEO_EXAMPLE_MSHAPE_OUTPUT_DIR
-  "${ZEO_EXAMPLE_OUTPUT_DIR}/mshape"
+set(ZEO_EXAMPLE_MULTISHAPE_OUTPUT_DIR
+  "${ZEO_EXAMPLE_OUTPUT_DIR}/multishape"
 )
 
-add_executable( bball_test_example
-  zeo/example/mshape/bball_test.c
+add_executable( boundingball_test_example
+  zeo/example/multishape/boundingball_test.c
 )
-target_include_directories( bball_test_example PUBLIC ${ZEO_INCLUDE_DIR} )
-target_link_libraries( bball_test_example PUBLIC ${ZEO_EXAMPLE_LINK_LIB} )
-set_target_properties( bball_test_example PROPERTIES
+target_include_directories( boundingball_test_example PUBLIC ${ZEO_INCLUDE_DIR} )
+target_link_libraries( boundingball_test_example PUBLIC ${ZEO_EXAMPLE_LINK_LIB} )
+set_target_properties( boundingball_test_example PROPERTIES
   LINKER_LANGUAGE CXX
-  RUNTIME_OUTPUT_DIRECTORY ${ZEO_EXAMPLE_MSHAPE_OUTPUT_DIR}
+  RUNTIME_OUTPUT_DIRECTORY ${ZEO_EXAMPLE_MULTISHAPE_OUTPUT_DIR}
 )
-add_custom_command(TARGET bball_test_example
+add_custom_command(TARGET boundingball_test_example
   POST_BUILD COMMAND ${CMAKE_COMMAND} -E copy
   ${PROJECT_SOURCE_DIR}/zeo/example/model/box.ztk
   ${PROJECT_SOURCE_DIR}/zeo/example/model/mirror.ztk
   ${PROJECT_SOURCE_DIR}/zeo/example/model/octahedron.ztk
   ${PROJECT_SOURCE_DIR}/zeo/example/model/scc.ztk
   ${PROJECT_SOURCE_DIR}/zeo/example/model/sphere.ztk
-  $<TARGET_FILE_DIR:bball_test_example>/
+  $<TARGET_FILE_DIR:boundingball_test_example>/
 )
 
 add_executable( clone_test
-  zeo/example/mshape/clone_test.c
+  zeo/example/multishape/clone_test.c
 )
 target_include_directories( clone_test PUBLIC ${ZEO_INCLUDE_DIR} )
 target_link_libraries( clone_test PUBLIC ${ZEO_EXAMPLE_LINK_LIB} )
 set_target_properties( clone_test PROPERTIES
   LINKER_LANGUAGE CXX
-  RUNTIME_OUTPUT_DIRECTORY ${ZEO_EXAMPLE_MSHAPE_OUTPUT_DIR}
+  RUNTIME_OUTPUT_DIRECTORY ${ZEO_EXAMPLE_MULTISHAPE_OUTPUT_DIR}
 )
 
 add_executable( closest_test
-  zeo/example/mshape/closest_test.c
+  zeo/example/multishape/closest_test.c
 )
 target_include_directories( closest_test PUBLIC ${ZEO_INCLUDE_DIR} )
 target_link_libraries( closest_test PUBLIC ${ZEO_EXAMPLE_LINK_LIB} )
 set_target_properties( closest_test PROPERTIES
   LINKER_LANGUAGE CXX
-  RUNTIME_OUTPUT_DIRECTORY ${ZEO_EXAMPLE_MSHAPE_OUTPUT_DIR}
+  RUNTIME_OUTPUT_DIRECTORY ${ZEO_EXAMPLE_MULTISHAPE_OUTPUT_DIR}
 )
 
 add_executable( contig_test
-  zeo/example/mshape/contig_test.c
+  zeo/example/multishape/contig_test.c
 )
 target_include_directories( contig_test PUBLIC ${ZEO_INCLUDE_DIR} )
 target_link_libraries( contig_test PUBLIC ${ZEO_EXAMPLE_LINK_LIB} )
 set_target_properties( contig_test PROPERTIES
   LINKER_LANGUAGE CXX
-  RUNTIME_OUTPUT_DIRECTORY ${ZEO_EXAMPLE_MSHAPE_OUTPUT_DIR}
+  RUNTIME_OUTPUT_DIRECTORY ${ZEO_EXAMPLE_MULTISHAPE_OUTPUT_DIR}
 )
 
 add_executable( handmade_test
-  zeo/example/mshape/handmade_test.c
+  zeo/example/multishape/handmade_test.c
 )
 target_include_directories( handmade_test PUBLIC ${ZEO_INCLUDE_DIR} )
 target_link_libraries( handmade_test PUBLIC ${ZEO_EXAMPLE_LINK_LIB} )
 set_target_properties( handmade_test PROPERTIES
   LINKER_LANGUAGE CXX
-  RUNTIME_OUTPUT_DIRECTORY ${ZEO_EXAMPLE_MSHAPE_OUTPUT_DIR}
+  RUNTIME_OUTPUT_DIRECTORY ${ZEO_EXAMPLE_MULTISHAPE_OUTPUT_DIR}
 )
 
-add_executable( inside_test
-  zeo/example/mshape/inside_test.c
+add_executable( inside_test_example
+  zeo/example/multishape/inside_test.c
 )
-target_include_directories( inside_test PUBLIC ${ZEO_INCLUDE_DIR} )
-target_link_libraries( inside_test PUBLIC ${ZEO_EXAMPLE_LINK_LIB} )
-set_target_properties( inside_test PROPERTIES
+target_include_directories( inside_test_example PUBLIC ${ZEO_INCLUDE_DIR} )
+target_link_libraries( inside_test_example PUBLIC ${ZEO_EXAMPLE_LINK_LIB} )
+set_target_properties( inside_test_example PROPERTIES
   LINKER_LANGUAGE CXX
-  RUNTIME_OUTPUT_DIRECTORY ${ZEO_EXAMPLE_MSHAPE_OUTPUT_DIR}
+  RUNTIME_OUTPUT_DIRECTORY ${ZEO_EXAMPLE_MULTISHAPE_OUTPUT_DIR}
 )
 
 
@@ -4160,6 +4356,16 @@ add_executable( torus_test
 target_include_directories( torus_test PUBLIC ${ZEO_INCLUDE_DIR} )
 target_link_libraries( torus_test PUBLIC ${ZEO_EXAMPLE_LINK_LIB} )
 set_target_properties( torus_test PROPERTIES
+  LINKER_LANGUAGE CXX
+  RUNTIME_OUTPUT_DIRECTORY ${ZEO_EXAMPLE_PH_OUTPUT_DIR}
+)
+
+add_executable( nonconvex_test_ph
+  zeo/example/ph/nonconvex_test.c
+)
+target_include_directories( nonconvex_test_ph PUBLIC ${ZEO_INCLUDE_DIR} )
+target_link_libraries( nonconvex_test_ph PUBLIC ${ZEO_EXAMPLE_LINK_LIB} )
+set_target_properties( nonconvex_test_ph PROPERTIES
   LINKER_LANGUAGE CXX
   RUNTIME_OUTPUT_DIRECTORY ${ZEO_EXAMPLE_PH_OUTPUT_DIR}
 )
@@ -4389,6 +4595,8 @@ add_library(roki SHARED
   # ${ROKI_HEADERS}
 )
 
+add_compile_definitions(__ROKI_USE_URDF true)
+
 target_precompile_headers(roki PUBLIC ${ROKI_HEADERS})
 
 target_compile_definitions(roki PRIVATE __ROKI_BUILD_DLL__)
@@ -4594,6 +4802,62 @@ set_target_properties( scara_fk_test PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY ${ROKI_TEST_OUTPUT_DIR}
 )
 
+add_executable( cd_reg_test
+  roki/test/cd_reg_test.c
+)
+target_link_libraries( cd_reg_test PUBLIC ${ROKI_TEST_LINK_LIB} )
+set_target_properties( cd_reg_test PROPERTIES
+  LINKER_LANGUAGE CXX
+  RUNTIME_OUTPUT_DIRECTORY ${ROKI_TEST_OUTPUT_DIR}
+)
+add_custom_command(TARGET cd_reg_test
+  POST_BUILD COMMAND ${CMAKE_COMMAND} -E copy
+  ${PROJECT_SOURCE_DIR}/roki/test/cd_chain.ztk
+  ${PROJECT_SOURCE_DIR}/roki/test/cd_cube.ztk
+  ${PROJECT_SOURCE_DIR}/roki/test/cd_cube_small.ztk
+  ${PROJECT_SOURCE_DIR}/roki/test/cd_fixed.ztk
+  ${PROJECT_SOURCE_DIR}/roki/test/cd_lshape.ztk
+  ${PROJECT_SOURCE_DIR}/roki/test/cd_open.ztk
+  $<TARGET_FILE_DIR:cd_reg_test>/
+)
+
+add_executable( cd_test
+  roki/test/cd_test.c
+)
+target_link_libraries( cd_test PUBLIC ${ROKI_TEST_LINK_LIB} )
+set_target_properties( cd_test PROPERTIES
+  LINKER_LANGUAGE CXX
+  RUNTIME_OUTPUT_DIRECTORY ${ROKI_TEST_OUTPUT_DIR}
+)
+add_custom_command(TARGET cd_test
+  POST_BUILD COMMAND ${CMAKE_COMMAND} -E copy
+  ${PROJECT_SOURCE_DIR}/roki/test/cd_chain.ztk
+  ${PROJECT_SOURCE_DIR}/roki/test/cd_cube.ztk
+  ${PROJECT_SOURCE_DIR}/roki/test/cd_cube_small.ztk
+  ${PROJECT_SOURCE_DIR}/roki/test/cd_fixed.ztk
+  ${PROJECT_SOURCE_DIR}/roki/test/cd_lshape.ztk
+  ${PROJECT_SOURCE_DIR}/roki/test/cd_open.ztk
+  $<TARGET_FILE_DIR:cd_test>/
+)
+
+add_executable( cpp_body_test
+  roki/test/cpp_body_test.cpp
+)
+target_link_libraries( cpp_body_test PUBLIC ${ROKI_TEST_LINK_LIB} )
+set_target_properties( cpp_body_test PROPERTIES
+  LINKER_LANGUAGE CXX
+  RUNTIME_OUTPUT_DIRECTORY ${ROKI_TEST_OUTPUT_DIR}
+)
+
+add_executable( cpp_chain_test
+  roki/test/cpp_chain_test.cpp
+)
+target_link_libraries( cpp_chain_test PUBLIC ${ROKI_TEST_LINK_LIB} )
+set_target_properties( cpp_chain_test PROPERTIES
+  LINKER_LANGUAGE CXX
+  RUNTIME_OUTPUT_DIRECTORY ${ROKI_TEST_OUTPUT_DIR}
+)
+
 
 # roki app ------------------------------------------------------------------
 
@@ -4632,29 +4896,29 @@ set_target_properties( cad2ztk PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY ${ROKI_APP_OUTPUT_DIR}
 )
 
-add_executable( chain2gp
-  roki/app/chain2gp.c
+add_executable( rk_chainplot
+  roki/app/rk_chainplot.c
 )
-target_link_libraries( chain2gp PUBLIC ${ROKI_APP_LINK_LIB} )
-set_target_properties( chain2gp PROPERTIES
+target_link_libraries( rk_chainplot PUBLIC ${ROKI_APP_LINK_LIB} )
+set_target_properties( rk_chainplot PROPERTIES
   LINKER_LANGUAGE CXX
   RUNTIME_OUTPUT_DIRECTORY ${ROKI_APP_OUTPUT_DIR}
 )
 
-add_executable( chain2mshape
-  roki/app/chain2mshape.c
+add_executable( rk_chain2multishape
+  roki/app/rk_chain2multishape.c
 )
-target_link_libraries( chain2mshape PUBLIC ${ROKI_APP_LINK_LIB} )
-set_target_properties( chain2mshape PROPERTIES
+target_link_libraries( rk_chain2multishape PUBLIC ${ROKI_APP_LINK_LIB} )
+set_target_properties( rk_chain2multishape PROPERTIES
   LINKER_LANGUAGE CXX
   RUNTIME_OUTPUT_DIRECTORY ${ROKI_APP_OUTPUT_DIR}
 )
 
-add_executable( mshape2chain
-  roki/app/mshape2chain.c
+add_executable( rk_multishape2chain
+  roki/app/rk_multishape2chain.c
 )
-target_link_libraries( mshape2chain PUBLIC ${ROKI_APP_LINK_LIB} )
-set_target_properties( mshape2chain PROPERTIES
+target_link_libraries( rk_multishape2chain PUBLIC ${ROKI_APP_LINK_LIB} )
+set_target_properties( rk_multishape2chain PROPERTIES
   LINKER_LANGUAGE CXX
   RUNTIME_OUTPUT_DIRECTORY ${ROKI_APP_OUTPUT_DIR}
 )
@@ -4805,52 +5069,32 @@ set_target_properties( body_wrench_test PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY ${ROKI_EXAMPLE_OUTPUT_DIR}
 )
 
-add_executable( combine_test
-  roki/example/body/combine_test.c
-)
-target_link_libraries( combine_test PUBLIC ${ROKI_EXAMPLE_LINK_LIB} )
-set_target_properties( combine_test PROPERTIES
-  LINKER_LANGUAGE CXX
-  RUNTIME_OUTPUT_DIRECTORY ${ROKI_EXAMPLE_OUTPUT_DIR}
-)
-
-add_executable( body_contig_test
-  roki/example/body/contig_test.c
-)
-target_link_libraries( body_contig_test PUBLIC ${ROKI_EXAMPLE_LINK_LIB} )
-set_target_properties( body_contig_test PROPERTIES
-  LINKER_LANGUAGE CXX
-  RUNTIME_OUTPUT_DIRECTORY ${ROKI_EXAMPLE_OUTPUT_DIR}
-)
-
-add_executable( mp_xform_test
-  roki/example/body/mp_xform_test.c
-)
-target_link_libraries( mp_xform_test PUBLIC ${ROKI_EXAMPLE_LINK_LIB} )
-set_target_properties( mp_xform_test PROPERTIES
-  LINKER_LANGUAGE CXX
-  RUNTIME_OUTPUT_DIRECTORY ${ROKI_EXAMPLE_OUTPUT_DIR}
-)
-
-add_executable( org_inertia_test
-  roki/example/body/org_inertia_test.c
-)
-target_link_libraries( org_inertia_test PUBLIC ${ROKI_EXAMPLE_LINK_LIB} )
-set_target_properties( org_inertia_test PROPERTIES
-  LINKER_LANGUAGE CXX
-  RUNTIME_OUTPUT_DIRECTORY ${ROKI_EXAMPLE_OUTPUT_DIR}
-)
-
-
-add_executable( cd_test
+add_executable( cd_test_example
   roki/example/cd/cd_test.c
 )
-target_link_libraries( cd_test PUBLIC ${ROKI_EXAMPLE_LINK_LIB} )
-set_target_properties( cd_test PROPERTIES
+target_link_libraries( cd_test_example PUBLIC ${ROKI_EXAMPLE_LINK_LIB} )
+set_target_properties( cd_test_example PROPERTIES
   LINKER_LANGUAGE CXX
   RUNTIME_OUTPUT_DIRECTORY ${ROKI_EXAMPLE_OUTPUT_DIR}
 )
 
+add_executable( cd_colchk_test
+  roki/example/cd/cd_colchk_test.c
+)
+target_link_libraries( cd_colchk_test PUBLIC ${ROKI_EXAMPLE_LINK_LIB} )
+set_target_properties( cd_colchk_test PROPERTIES
+  LINKER_LANGUAGE CXX
+  RUNTIME_OUTPUT_DIRECTORY ${ROKI_EXAMPLE_OUTPUT_DIR}
+)
+
+add_executable( cd_colvol_test
+  roki/example/cd/cd_colvol_test.c
+)
+target_link_libraries( cd_colvol_test PUBLIC ${ROKI_EXAMPLE_LINK_LIB} )
+set_target_properties( cd_colvol_test PROPERTIES
+  LINKER_LANGUAGE CXX
+  RUNTIME_OUTPUT_DIRECTORY ${ROKI_EXAMPLE_OUTPUT_DIR}
+)
 
 add_executable( chain_boundingball_test
   roki/example/chain/boundingball_test.c
@@ -4870,65 +5114,11 @@ set_target_properties( chain2vert_test PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY ${ROKI_EXAMPLE_OUTPUT_DIR}
 )
 
-add_executable( com_vel_spher_test
-  roki/example/chain/com_vel_spher_test.c
-)
-target_link_libraries( com_vel_spher_test PUBLIC ${ROKI_EXAMPLE_LINK_LIB} )
-set_target_properties( com_vel_spher_test PROPERTIES
-  LINKER_LANGUAGE CXX
-  RUNTIME_OUTPUT_DIRECTORY ${ROKI_EXAMPLE_OUTPUT_DIR}
-)
-
 add_executable( com_vel_humanoid_test
   roki/example/chain/com_vel_humanoid_test.c
 )
 target_link_libraries( com_vel_humanoid_test PUBLIC ${ROKI_EXAMPLE_LINK_LIB} )
 set_target_properties( com_vel_humanoid_test PROPERTIES
-  LINKER_LANGUAGE CXX
-  RUNTIME_OUTPUT_DIRECTORY ${ROKI_EXAMPLE_OUTPUT_DIR}
-)
-
-add_executable( gravity_test
-  roki/example/chain/gravity_test.c
-)
-target_link_libraries( gravity_test PUBLIC ${ROKI_EXAMPLE_LINK_LIB} )
-set_target_properties( gravity_test PROPERTIES
-  LINKER_LANGUAGE CXX
-  RUNTIME_OUTPUT_DIRECTORY ${ROKI_EXAMPLE_OUTPUT_DIR}
-)
-
-add_executable( inertia_mat_benchmark_test
-  roki/example/chain/inertia_mat_benchmark_test.c
-)
-target_link_libraries( inertia_mat_benchmark_test PUBLIC ${ROKI_EXAMPLE_LINK_LIB} )
-set_target_properties( inertia_mat_benchmark_test PROPERTIES
-  LINKER_LANGUAGE CXX
-  RUNTIME_OUTPUT_DIRECTORY ${ROKI_EXAMPLE_OUTPUT_DIR}
-)
-
-add_executable( joint_index_size_test
-  roki/example/chain/joint_index_size_test.c
-)
-target_link_libraries( joint_index_size_test PUBLIC ${ROKI_EXAMPLE_LINK_LIB} )
-set_target_properties( joint_index_size_test PROPERTIES
-  LINKER_LANGUAGE CXX
-  RUNTIME_OUTPUT_DIRECTORY ${ROKI_EXAMPLE_OUTPUT_DIR}
-)
-
-add_executable( joint_index_test
-  roki/example/chain/joint_index_test.c
-)
-target_link_libraries( joint_index_test PUBLIC ${ROKI_EXAMPLE_LINK_LIB} )
-set_target_properties( joint_index_test PROPERTIES
-  LINKER_LANGUAGE CXX
-  RUNTIME_OUTPUT_DIRECTORY ${ROKI_EXAMPLE_OUTPUT_DIR}
-)
-
-add_executable( joint_vec_test
-  roki/example/chain/joint_vec_test.c
-)
-target_link_libraries( joint_vec_test PUBLIC ${ROKI_EXAMPLE_LINK_LIB} )
-set_target_properties( joint_vec_test PROPERTIES
   LINKER_LANGUAGE CXX
   RUNTIME_OUTPUT_DIRECTORY ${ROKI_EXAMPLE_OUTPUT_DIR}
 )
@@ -5011,20 +5201,11 @@ set_target_properties( puma_vel_track_test PROPERTIES
 )
 
 
-add_executable( manip_test
-  roki/example/jacobi/manip_test.c
+add_executable( manipulability_test
+  roki/example/chain/manipulability_test.c
 )
-target_link_libraries( manip_test PUBLIC ${ROKI_EXAMPLE_LINK_LIB} )
-set_target_properties( manip_test PROPERTIES
-  LINKER_LANGUAGE CXX
-  RUNTIME_OUTPUT_DIRECTORY ${ROKI_EXAMPLE_OUTPUT_DIR}
-)
-
-add_executable( sv_test
-  roki/example/jacobi/sv_test.c
-)
-target_link_libraries( sv_test PUBLIC ${ROKI_EXAMPLE_LINK_LIB} )
-set_target_properties( sv_test PROPERTIES
+target_link_libraries( manipulability_test PUBLIC ${ROKI_EXAMPLE_LINK_LIB} )
+set_target_properties( manipulability_test PROPERTIES
   LINKER_LANGUAGE CXX
   RUNTIME_OUTPUT_DIRECTORY ${ROKI_EXAMPLE_OUTPUT_DIR}
 )
@@ -5219,16 +5400,95 @@ if (MSVC)
       ${GLFW_INCLUDE_DIRECTORY}
   )
   target_compile_definitions(roki-gl PUBLIC __ROKI_GL_USE_GLEW=1)
-  add_custom_command(TARGET roki-gl
-    POST_BUILD COMMAND ${CMAKE_COMMAND} -E copy
-    ${GLEW_LIBRARIES}
-    ${GLEW_DLL_LIBRARIES}
-    $<TARGET_FILE_DIR:roki-gl>/
-  )
   target_link_libraries(roki-gl PUBLIC roki zeo zm zeda LibXml2 OpenGL32 GLU32 glfw ${GLEW_LIBRARIES})
 else()
-  target_link_libraries(roki-gl PUBLIC roki zeo zm zeda LibXml2 GL GLU glfw jpeg tiff z png GLEW )
+  target_link_libraries(roki-gl PUBLIC roki zeo zm zeda LibXml2 GL GLU glfw jpeg tiff z png GLEW)
 endif()
+
+
+# roki-gl test ------------------------------------------------------------------
+
+set(ROKI_GL_TEST_LINK_LIB
+  roki-gl
+  roki
+  zeo
+  zm
+  zeda
+  LibXml2
+)
+
+set(ROKI_GL_TEST_OUTPUT_DIR
+  "${PROJECT_SOURCE_DIR}/build/bin/roki-gl/test"
+)
+
+file(GLOB ROKI_GL_TEST_SOURCES
+  roki-gl/test/?*.c
+)
+set_source_files_properties(${ROKI_GL_TEST_SOURCES} PROPERTIES LANGUAGE CXX )
+
+add_executable( camera_test
+  roki-gl/test/camera_test.c
+)
+target_link_libraries( camera_test PUBLIC ${ROKI_GL_TEST_LINK_LIB} )
+set_target_properties( camera_test PROPERTIES
+  LINKER_LANGUAGE CXX
+  RUNTIME_OUTPUT_DIRECTORY ${ROKI_GL_TEST_OUTPUT_DIR}
+)
+
+add_executable( cpp_envmap_test
+  roki-gl/test/cpp_envmap_test.cpp
+)
+target_link_libraries( cpp_envmap_test PUBLIC ${ROKI_GL_TEST_LINK_LIB} )
+set_target_properties( cpp_envmap_test PROPERTIES
+  LINKER_LANGUAGE CXX
+  RUNTIME_OUTPUT_DIRECTORY ${ROKI_GL_TEST_OUTPUT_DIR}
+)
+
+add_executable( cpp_optic_test
+  roki-gl/test/cpp_optic_test.cpp
+)
+target_link_libraries( cpp_optic_test PUBLIC ${ROKI_GL_TEST_LINK_LIB} )
+set_target_properties( cpp_optic_test PROPERTIES
+  LINKER_LANGUAGE CXX
+  RUNTIME_OUTPUT_DIRECTORY ${ROKI_GL_TEST_OUTPUT_DIR}
+)
+
+add_executable( envmap_test
+  roki-gl/test/envmap_test.c
+)
+target_link_libraries( envmap_test PUBLIC ${ROKI_GL_TEST_LINK_LIB} )
+set_target_properties( envmap_test PROPERTIES
+  LINKER_LANGUAGE CXX
+  RUNTIME_OUTPUT_DIRECTORY ${ROKI_GL_TEST_OUTPUT_DIR}
+)
+
+add_executable( roki_gl_misc_test
+  roki-gl/test/misc_test.c
+)
+target_link_libraries( roki_gl_misc_test PUBLIC ${ROKI_GL_TEST_LINK_LIB} )
+set_target_properties( roki_gl_misc_test PROPERTIES
+  LINKER_LANGUAGE CXX
+  RUNTIME_OUTPUT_DIRECTORY ${ROKI_GL_TEST_OUTPUT_DIR}
+)
+
+add_executable( optic_test
+  roki-gl/test/optic_test.c
+)
+target_link_libraries( optic_test PUBLIC ${ROKI_GL_TEST_LINK_LIB} )
+set_target_properties( optic_test PROPERTIES
+  LINKER_LANGUAGE CXX
+  RUNTIME_OUTPUT_DIRECTORY ${ROKI_GL_TEST_OUTPUT_DIR}
+)
+
+add_executable( shape_test
+  roki-gl/test/shape_test.c
+)
+target_link_libraries( shape_test PUBLIC ${ROKI_GL_TEST_LINK_LIB} )
+set_target_properties( shape_test PROPERTIES
+  LINKER_LANGUAGE CXX
+  RUNTIME_OUTPUT_DIRECTORY ${ROKI_GL_TEST_OUTPUT_DIR}
+)
+
 
 
 # roki-gl example ------------------------------------------------------------------

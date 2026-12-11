@@ -20,7 +20,9 @@ fi
 
 cc=
 std=
-debug=
+if [ -z ${debug} ]; then
+  debug=
+fi
 
 # compile
 compile(){
@@ -36,11 +38,7 @@ compile(){
     fi
     # compile
     make clean
-    if [ -n ${std} ]; then
-	    make CC=${cc} STD=${std} DEBUG=${debug} && ${SUDO} make install || ( echo  "failed to compile " ${lib}; exit 1 )
-    else
-	    make CC=${cc} DEBUG=${debug} && ${SUDO} make install || ( echo  "failed to compile " ${lib}; exit 1 )
-    fi
+    make ${target} DEBUG=${debug} && ${SUDO} make install || ( echo  "failed to compile " ${lib}; exit 1 )
     cd -
   else
     echo "cannot find directory" ${lib}
@@ -75,6 +73,19 @@ makeclean(){
   fi
 }
 
+# dump all libinfo
+LIBSINFOFILE=libsinfo_tmp
+
+libsinfo(){
+  if [ -d ${lib} ]; then
+    cd ${lib}
+    LIBINFO=$(cat libinfo)
+    cd ${ROOT_DIRECTORY}
+    echo "${LIBINFO}" >> ${LIBSINFOFILE}
+    echo "" >> ${LIBSINFOFILE}
+  fi
+}
+
 cd ${ROOT_DIRECTORY}
 
 OPTION=$1
@@ -93,24 +104,32 @@ case $OPTION in
     done
     ;;
   cpp)
-    cc=g++
-    std=c++17
+    target=cpp
     for lib in ${LIBS}
     do
       compile
     done
     ;;
   debug)
-    cc=gcc
+    target=
     debug=y
     for lib in ${LIBS}
     do
       compile
     done
     ;;
+  libsinfo)
+    rm -f ${LIBSINFOFILE}
+    for lib in ${LIBS}
+    do
+      libsinfo
+    done
+    cat ${LIBSINFOFILE}
+    rm -f ${LIBSINFOFILE}
+    ;;
   *)
     OPTION="default"
-    cc=gcc
+    target=
     for lib in ${LIBS}
     do
       compile
