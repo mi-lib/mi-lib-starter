@@ -335,6 +335,16 @@ set_target_properties( ring_test PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY ${ZEDA_TEST_OUTPUT_DIR}
 )
 
+add_executable( ring_cpp_test
+  zeda/test/ring_cpp_test.cpp
+)
+target_include_directories( ring_cpp_test PUBLIC ${ZEDA_INCLUDE_DIR})
+target_link_libraries( ring_cpp_test PUBLIC ${ZEDA_TEST_LINK_LIB} )
+set_target_properties( ring_cpp_test PROPERTIES
+  LINKER_LANGUAGE CXX
+  RUNTIME_OUTPUT_DIRECTORY ${ZEDA_TEST_OUTPUT_DIR}
+)
+
 add_executable( rrtab_test
   zeda/test/rrtab_test.c
 )
@@ -788,6 +798,16 @@ set_target_properties( mat_eig_test PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY ${ZM_TEST_OUTPUT_DIR}
 )
 
+add_executable( mat_eq_test
+  zm/test/mat_eq_test.c
+)
+target_include_directories( mat_eq_test PUBLIC ${ZM_INCLUDE_DIR})
+target_link_libraries( mat_eq_test PUBLIC ${ZM_TEST_LINK_LIB} )
+set_target_properties( mat_eq_test PROPERTIES
+  LINKER_LANGUAGE CXX
+  RUNTIME_OUTPUT_DIRECTORY ${ZM_TEST_OUTPUT_DIR}
+)
+
 add_executable( mat_test
   zm/test/mat_test.c
 )
@@ -894,6 +914,16 @@ add_executable( stat_test
 target_include_directories( stat_test PUBLIC ${ZM_INCLUDE_DIR})
 target_link_libraries( stat_test PUBLIC ${ZM_TEST_LINK_LIB} )
 set_target_properties( stat_test PROPERTIES
+  LINKER_LANGUAGE CXX
+  RUNTIME_OUTPUT_DIRECTORY ${ZM_TEST_OUTPUT_DIR}
+)
+
+add_executable( tensor_test
+  zm/test/tensor_test.c
+)
+target_include_directories( tensor_test PUBLIC ${ZM_INCLUDE_DIR})
+target_link_libraries( tensor_test PUBLIC ${ZM_TEST_LINK_LIB} )
+set_target_properties( tensor_test PROPERTIES
   LINKER_LANGUAGE CXX
   RUNTIME_OUTPUT_DIRECTORY ${ZM_TEST_OUTPUT_DIR}
 )
@@ -2790,16 +2820,6 @@ set_target_properties( pole_assign_test PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY ${DZCO_EXAMPLE_LIN_OUTPUT_DIR}
 )
 
-add_executable( riccati_benchmark_test
-  dzco/example/lin/riccati_benchmark_test.c
-)
-target_include_directories( riccati_benchmark_test PUBLIC ${DZCO_INCLUDE_DIR} )
-target_link_libraries( riccati_benchmark_test PUBLIC ${DZCO_EXAMPLE_LINK_LIB} )
-set_target_properties( riccati_benchmark_test PROPERTIES
-  LINKER_LANGUAGE CXX
-  RUNTIME_OUTPUT_DIRECTORY ${DZCO_EXAMPLE_LIN_OUTPUT_DIR}
-)
-
 add_executable( statefeedback_test
   dzco/example/lin/statefeedback_test.c
 )
@@ -3373,6 +3393,15 @@ set_target_properties( col_box_test PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY ${ZEO_TEST_OUTPUT_DIR}
 )
 
+add_executable( col_pg_test
+  zeo/test/col_pg_test.c
+)
+target_link_libraries( col_pg_test PUBLIC ${ZEO_TEST_LINK_LIB} )
+set_target_properties( col_pg_test PROPERTIES
+  LINKER_LANGUAGE CXX
+  RUNTIME_OUTPUT_DIRECTORY ${ZEO_TEST_OUTPUT_DIR}
+)
+
 add_executable( convexhull2d_test
   zeo/test/convexhull2d_test.c
 )
@@ -3452,25 +3481,14 @@ set_target_properties( shape3d_test PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY ${ZEO_TEST_OUTPUT_DIR}
 )
 
-# intersect_status_test is not in the main branch of Zeo yet (feature/intersect_status_and_pg2d).
-# add_executable( intersect_status_test
-#   zeo/test/intersect_status_test.c
-# )
-# target_link_libraries( intersect_status_test PUBLIC ${ZEO_TEST_LINK_LIB} )
-# set_target_properties( intersect_status_test PROPERTIES
-#   LINKER_LANGUAGE CXX
-#   RUNTIME_OUTPUT_DIRECTORY ${ZEO_TEST_OUTPUT_DIR}
-# )
-
-# colchk_test fails: zIntersectPlane3D (random case) ... Failed (abort).
-# add_executable( colchk_test
-#   zeo/test/colchk_test.c
-# )
-# target_link_libraries( colchk_test PUBLIC ${ZEO_TEST_LINK_LIB} )
-# set_target_properties( colchk_test PROPERTIES
-#   LINKER_LANGUAGE CXX
-#   RUNTIME_OUTPUT_DIRECTORY ${ZEO_TEST_OUTPUT_DIR}
-# )
+add_executable( colchk_test
+  zeo/test/colchk_test.c
+)
+target_link_libraries( colchk_test PUBLIC ${ZEO_TEST_LINK_LIB} )
+set_target_properties( colchk_test PROPERTIES
+  LINKER_LANGUAGE CXX
+  RUNTIME_OUTPUT_DIRECTORY ${ZEO_TEST_OUTPUT_DIR}
+)
 
 add_executable( vec2d_data_test
   zeo/test/vec2d_data_test.c
@@ -5458,6 +5476,15 @@ add_executable( optic_test
 )
 target_link_libraries( optic_test PUBLIC ${ROKI_GL_TEST_LINK_LIB} )
 set_target_properties( optic_test PROPERTIES
+  LINKER_LANGUAGE CXX
+  RUNTIME_OUTPUT_DIRECTORY ${ROKI_GL_TEST_OUTPUT_DIR}
+)
+
+add_executable( shape_test
+  roki-gl/test/shape_test.c
+)
+target_link_libraries( shape_test PUBLIC ${ROKI_GL_TEST_LINK_LIB} )
+set_target_properties( shape_test PROPERTIES
   LINKER_LANGUAGE CXX
   RUNTIME_OUTPUT_DIRECTORY ${ROKI_GL_TEST_OUTPUT_DIR}
 )
