@@ -2644,6 +2644,69 @@ set_target_properties( tf_test PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY ${DZCO_TEST_OUTPUT_DIR}
 )
 
+add_executable( ekf_test
+  dzco/test/ekf_test.c
+)
+target_link_libraries( ekf_test PUBLIC ${DZCO_TEST_LINK_LIB} )
+set_target_properties( ekf_test PROPERTIES
+  LINKER_LANGUAGE CXX
+  RUNTIME_OUTPUT_DIRECTORY ${DZCO_TEST_OUTPUT_DIR}
+)
+
+add_executable( kf_test
+  dzco/test/kf_test.c
+)
+target_link_libraries( kf_test PUBLIC ${DZCO_TEST_LINK_LIB} )
+set_target_properties( kf_test PROPERTIES
+  LINKER_LANGUAGE CXX
+  RUNTIME_OUTPUT_DIRECTORY ${DZCO_TEST_OUTPUT_DIR}
+)
+
+add_executable( lin_zerodim_test
+  dzco/test/lin_zerodim_test.c
+)
+target_link_libraries( lin_zerodim_test PUBLIC ${DZCO_TEST_LINK_LIB} )
+set_target_properties( lin_zerodim_test PROPERTIES
+  LINKER_LANGUAGE CXX
+  RUNTIME_OUTPUT_DIRECTORY ${DZCO_TEST_OUTPUT_DIR}
+)
+
+add_executable( nlin_test
+  dzco/test/nlin_test.c
+)
+target_link_libraries( nlin_test PUBLIC ${DZCO_TEST_LINK_LIB} )
+set_target_properties( nlin_test PROPERTIES
+  LINKER_LANGUAGE CXX
+  RUNTIME_OUTPUT_DIRECTORY ${DZCO_TEST_OUTPUT_DIR}
+)
+
+add_executable( sys_destroy_test
+  dzco/test/sys_destroy_test.c
+)
+target_link_libraries( sys_destroy_test PUBLIC ${DZCO_TEST_LINK_LIB} )
+set_target_properties( sys_destroy_test PROPERTIES
+  LINKER_LANGUAGE CXX
+  RUNTIME_OUTPUT_DIRECTORY ${DZCO_TEST_OUTPUT_DIR}
+)
+
+add_executable( sys_ztk_test
+  dzco/test/sys_ztk_test.c
+)
+target_link_libraries( sys_ztk_test PUBLIC ${DZCO_TEST_LINK_LIB} )
+set_target_properties( sys_ztk_test PROPERTIES
+  LINKER_LANGUAGE CXX
+  RUNTIME_OUTPUT_DIRECTORY ${DZCO_TEST_OUTPUT_DIR}
+)
+
+add_executable( ukf_test
+  dzco/test/ukf_test.c
+)
+target_link_libraries( ukf_test PUBLIC ${DZCO_TEST_LINK_LIB} )
+set_target_properties( ukf_test PROPERTIES
+  LINKER_LANGUAGE CXX
+  RUNTIME_OUTPUT_DIRECTORY ${DZCO_TEST_OUTPUT_DIR}
+)
+
 
 # dzco app ----------------------------------------------------------------------
 
@@ -2758,6 +2821,56 @@ target_link_libraries( sol_ident_test PUBLIC ${DZCO_EXAMPLE_LINK_LIB} )
 set_target_properties( sol_ident_test PROPERTIES
   LINKER_LANGUAGE CXX
   RUNTIME_OUTPUT_DIRECTORY ${DZCO_EXAMPLE_IDENT_OUTPUT_DIR}
+)
+
+
+set(DZCO_EXAMPLE_KF_OUTPUT_DIR
+  "${DZCO_EXAMPLE_OUTPUT_DIR}/kf"
+)
+
+add_executable( ekf_test_example
+  dzco/example/kf/ekf_test.c
+)
+target_include_directories( ekf_test_example PUBLIC ${DZCO_INCLUDE_DIR} )
+target_link_libraries( ekf_test_example PUBLIC ${DZCO_EXAMPLE_LINK_LIB} )
+set_target_properties( ekf_test_example PROPERTIES
+  LINKER_LANGUAGE CXX
+  RUNTIME_OUTPUT_DIRECTORY ${DZCO_EXAMPLE_KF_OUTPUT_DIR}
+)
+
+add_executable( kf_test_example
+  dzco/example/kf/kf_test.c
+)
+target_include_directories( kf_test_example PUBLIC ${DZCO_INCLUDE_DIR} )
+target_link_libraries( kf_test_example PUBLIC ${DZCO_EXAMPLE_LINK_LIB} )
+set_target_properties( kf_test_example PROPERTIES
+  LINKER_LANGUAGE CXX
+  RUNTIME_OUTPUT_DIRECTORY ${DZCO_EXAMPLE_KF_OUTPUT_DIR}
+)
+
+add_executable( ukf_test_example
+  dzco/example/kf/ukf_test.c
+)
+target_include_directories( ukf_test_example PUBLIC ${DZCO_INCLUDE_DIR} )
+target_link_libraries( ukf_test_example PUBLIC ${DZCO_EXAMPLE_LINK_LIB} )
+set_target_properties( ukf_test_example PROPERTIES
+  LINKER_LANGUAGE CXX
+  RUNTIME_OUTPUT_DIRECTORY ${DZCO_EXAMPLE_KF_OUTPUT_DIR}
+)
+
+
+set(DZCO_EXAMPLE_NLIN_OUTPUT_DIR
+  "${DZCO_EXAMPLE_OUTPUT_DIR}/nlin"
+)
+
+add_executable( pendulum_test
+  dzco/example/nlin/pendulum_test.c
+)
+target_include_directories( pendulum_test PUBLIC ${DZCO_INCLUDE_DIR} )
+target_link_libraries( pendulum_test PUBLIC ${DZCO_EXAMPLE_LINK_LIB} )
+set_target_properties( pendulum_test PROPERTIES
+  LINKER_LANGUAGE CXX
+  RUNTIME_OUTPUT_DIRECTORY ${DZCO_EXAMPLE_NLIN_OUTPUT_DIR}
 )
 
 
