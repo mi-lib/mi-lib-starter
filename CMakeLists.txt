@@ -215,6 +215,16 @@ set_target_properties( binfile_test PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY ${ZEDA_TEST_OUTPUT_DIR}
 )
 
+add_executable( binfile_cpp_test
+  zeda/test/binfile_cpp_test.cpp
+)
+target_include_directories( binfile_cpp_test PUBLIC ${ZEDA_INCLUDE_DIR})
+target_link_libraries( binfile_cpp_test PUBLIC ${ZEDA_TEST_LINK_LIB} )
+set_target_properties( binfile_cpp_test PROPERTIES
+  LINKER_LANGUAGE CXX
+  RUNTIME_OUTPUT_DIRECTORY ${ZEDA_TEST_OUTPUT_DIR}
+)
+
 add_executable( bit_test
   zeda/test/bit_test.c
 )
@@ -2481,19 +2491,6 @@ file(GLOB_RECURSE NEUZ_EXAMPLE_SOURCES
 set_source_files_properties(${NEUZ_EXAMPLE_SOURCES} PROPERTIES LANGUAGE CXX )
 
 
-add_executable( activator_test
-  neuz/example/activator_test.c
-)
-
-target_compile_definitions(neuz PRIVATE __NEUZ_BUILD_DLL__)
-
-target_include_directories( activator_test PUBLIC ${NEUZ_INCLUDE_DIR} )
-target_link_libraries( activator_test PUBLIC ${NEUZ_EXAMPLE_LINK_LIB} )
-set_target_properties( activator_test PROPERTIES
-  LINKER_LANGUAGE CXX
-  RUNTIME_OUTPUT_DIRECTORY ${NEUZ_EXAMPLE_OUTPUT_DIR}
-)
-
 add_executable( autoencoder_test
   neuz/example/autoencoder_test.c
 )
@@ -2503,10 +2500,95 @@ set_target_properties( autoencoder_test PROPERTIES
   LINKER_LANGUAGE CXX
   RUNTIME_OUTPUT_DIRECTORY ${NEUZ_EXAMPLE_OUTPUT_DIR}
 )
-add_custom_command(TARGET autoencoder_test
-  POST_BUILD COMMAND ${CMAKE_COMMAND} -E copy
-  ${PROJECT_SOURCE_DIR}/neuz/example/sin_ae.ztk
-  $<TARGET_FILE_DIR:autoencoder_test>/
+
+add_executable( cnn_test
+  neuz/example/cnn_test.c
+)
+target_include_directories( cnn_test PUBLIC ${NEUZ_INCLUDE_DIR} )
+target_link_libraries( cnn_test PUBLIC ${NEUZ_EXAMPLE_LINK_LIB} )
+set_target_properties( cnn_test PROPERTIES
+  LINKER_LANGUAGE CXX
+  RUNTIME_OUTPUT_DIRECTORY ${NEUZ_EXAMPLE_OUTPUT_DIR}
+)
+
+add_executable( cpg_test
+  neuz/example/cpg_test.c
+)
+target_include_directories( cpg_test PUBLIC ${NEUZ_INCLUDE_DIR} )
+target_link_libraries( cpg_test PUBLIC ${NEUZ_EXAMPLE_LINK_LIB} )
+set_target_properties( cpg_test PROPERTIES
+  LINKER_LANGUAGE CXX
+  RUNTIME_OUTPUT_DIRECTORY ${NEUZ_EXAMPLE_OUTPUT_DIR}
+)
+
+add_executable( esn_test
+  neuz/example/esn_test.c
+)
+target_include_directories( esn_test PUBLIC ${NEUZ_INCLUDE_DIR} )
+target_link_libraries( esn_test PUBLIC ${NEUZ_EXAMPLE_LINK_LIB} )
+set_target_properties( esn_test PROPERTIES
+  LINKER_LANGUAGE CXX
+  RUNTIME_OUTPUT_DIRECTORY ${NEUZ_EXAMPLE_OUTPUT_DIR}
+)
+
+add_executable( grow_test
+  neuz/example/grow_test.c
+)
+target_include_directories( grow_test PUBLIC ${NEUZ_INCLUDE_DIR} )
+target_link_libraries( grow_test PUBLIC ${NEUZ_EXAMPLE_LINK_LIB} )
+set_target_properties( grow_test PROPERTIES
+  LINKER_LANGUAGE CXX
+  RUNTIME_OUTPUT_DIRECTORY ${NEUZ_EXAMPLE_OUTPUT_DIR}
+)
+
+add_executable( hh_fhn_test
+  neuz/example/hh_fhn_test.c
+)
+target_include_directories( hh_fhn_test PUBLIC ${NEUZ_INCLUDE_DIR} )
+target_link_libraries( hh_fhn_test PUBLIC ${NEUZ_EXAMPLE_LINK_LIB} )
+set_target_properties( hh_fhn_test PROPERTIES
+  LINKER_LANGUAGE CXX
+  RUNTIME_OUTPUT_DIRECTORY ${NEUZ_EXAMPLE_OUTPUT_DIR}
+)
+
+add_executable( linear_map_test
+  neuz/example/linear_map_test.c
+)
+target_include_directories( linear_map_test PUBLIC ${NEUZ_INCLUDE_DIR} )
+target_link_libraries( linear_map_test PUBLIC ${NEUZ_EXAMPLE_LINK_LIB} )
+set_target_properties( linear_map_test PROPERTIES
+  LINKER_LANGUAGE CXX
+  RUNTIME_OUTPUT_DIRECTORY ${NEUZ_EXAMPLE_OUTPUT_DIR}
+)
+
+add_executable( lstm_test
+  neuz/example/lstm_test.c
+)
+target_include_directories( lstm_test PUBLIC ${NEUZ_INCLUDE_DIR} )
+target_link_libraries( lstm_test PUBLIC ${NEUZ_EXAMPLE_LINK_LIB} )
+set_target_properties( lstm_test PROPERTIES
+  LINKER_LANGUAGE CXX
+  RUNTIME_OUTPUT_DIRECTORY ${NEUZ_EXAMPLE_OUTPUT_DIR}
+)
+
+add_executable( mnist_test
+  neuz/example/mnist_test.c
+)
+target_include_directories( mnist_test PUBLIC ${NEUZ_INCLUDE_DIR} )
+target_link_libraries( mnist_test PUBLIC ${NEUZ_EXAMPLE_LINK_LIB} )
+set_target_properties( mnist_test PROPERTIES
+  LINKER_LANGUAGE CXX
+  RUNTIME_OUTPUT_DIRECTORY ${NEUZ_EXAMPLE_OUTPUT_DIR}
+)
+
+add_executable( rnn_test
+  neuz/example/rnn_test.c
+)
+target_include_directories( rnn_test PUBLIC ${NEUZ_INCLUDE_DIR} )
+target_link_libraries( rnn_test PUBLIC ${NEUZ_EXAMPLE_LINK_LIB} )
+set_target_properties( rnn_test PROPERTIES
+  LINKER_LANGUAGE CXX
+  RUNTIME_OUTPUT_DIRECTORY ${NEUZ_EXAMPLE_OUTPUT_DIR}
 )
 
 add_executable( sin_test
@@ -2518,10 +2600,15 @@ set_target_properties( sin_test PROPERTIES
   LINKER_LANGUAGE CXX
   RUNTIME_OUTPUT_DIRECTORY ${NEUZ_EXAMPLE_OUTPUT_DIR}
 )
-add_custom_command(TARGET sin_test
-  POST_BUILD COMMAND ${CMAKE_COMMAND} -E copy
-  ${PROJECT_SOURCE_DIR}/neuz/example/sin.ztk
-  $<TARGET_FILE_DIR:sin_test>/
+
+add_executable( vit_test
+  neuz/example/vit_test.c
+)
+target_include_directories( vit_test PUBLIC ${NEUZ_INCLUDE_DIR} )
+target_link_libraries( vit_test PUBLIC ${NEUZ_EXAMPLE_LINK_LIB} )
+set_target_properties( vit_test PROPERTIES
+  LINKER_LANGUAGE CXX
+  RUNTIME_OUTPUT_DIRECTORY ${NEUZ_EXAMPLE_OUTPUT_DIR}
 )
 
 add_executable( xor_test
@@ -2538,6 +2625,7 @@ add_custom_command(TARGET xor_test
   ${PROJECT_SOURCE_DIR}/neuz/example/xor.ztk
   $<TARGET_FILE_DIR:xor_test>/
 )
+
 add_executable( xor_cpp_test
   neuz/example/xor_cpp_test.cpp
 )
@@ -2546,6 +2634,27 @@ target_link_libraries( xor_cpp_test PUBLIC ${NEUZ_EXAMPLE_LINK_LIB} )
 set_target_properties( xor_cpp_test PROPERTIES
   LINKER_LANGUAGE CXX
   RUNTIME_OUTPUT_DIRECTORY ${NEUZ_EXAMPLE_OUTPUT_DIR}
+)
+
+# neuz test ----------------------------------------------------------------------
+
+set(NEUZ_TEST_OUTPUT_DIR
+  "${PROJECT_SOURCE_DIR}/build/bin/neuz/test"
+)
+
+file(GLOB NEUZ_TEST_SOURCES
+  neuz/test/?*.c
+)
+set_source_files_properties(${NEUZ_TEST_SOURCES} PROPERTIES LANGUAGE CXX )
+
+add_executable( neuz_test
+  neuz/test/neuz_test.c
+)
+target_include_directories( neuz_test PUBLIC ${NEUZ_INCLUDE_DIR} )
+target_link_libraries( neuz_test PUBLIC ${NEUZ_EXAMPLE_LINK_LIB} )
+set_target_properties( neuz_test PROPERTIES
+  LINKER_LANGUAGE CXX
+  RUNTIME_OUTPUT_DIRECTORY ${NEUZ_TEST_OUTPUT_DIR}
 )
 
 # dzco ----------------------------------------------------------------------
